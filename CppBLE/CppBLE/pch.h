@@ -8,6 +8,23 @@
 #define PCH_H
 
 // add headers that you want to pre-compile here
+//Other
+#include <pplawait.h>
 #include "framework.h"
+
+
+// STL
+#include <unordered_map>
+
+
+// Windows
+#include <Windows.h>
+#include <winrt/Windows.Foundation.h>
+#include <winrt/Windows.Foundation.Collections.h>
+#include <winrt/Windows.Devices.Bluetooth.h>
+#include <winrt/Windows.Devices.Bluetooth.Advertisement.h>
+#include <winrt/Windows.Devices.Bluetooth.GenericAttributeProfile.h>
+#include <winrt/Windows.Foundation.Collections.h>
+
 
 #endif //PCH_H
