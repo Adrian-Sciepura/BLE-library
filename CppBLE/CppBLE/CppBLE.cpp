@@ -1,31 +1,42 @@
 #include "pch.h"
 #include "CppBLE.h"
 
-void Initialize()
+void Setup()
 {
-	bleManager = new BLEManager();
+	bleManager.SetupWatcher();
 }
 
-void Destroy()
+void ResetData()
 {
-	if(bleManager != nullptr)
-	{
-		delete bleManager;
-		bleManager = nullptr;
-	}
+	bleManager.Cleanup();
 }
 
 void StartSearching()
 {
-	bleManager->StartSearching();
+	bleManager.StartSearching();
 }
 
 void StopSearching()
 {
-	bleManager->StopSearching();
+	bleManager.StopSearching();
 }
 
 void AddOnDeviceFoundCallback(BLEManager::OnDeviceFoundCallback callback)
 {
-	bleManager->AddOnDeviceFoundCallback(callback);
+	bleManager.AddOnDeviceFoundCallback(callback);
+}
+
+void ConnectToDevice(BLE_Device* device)
+{
+	if (device->Status == CONNECTED)
+		return;
+
+	bleManager.GatherServices(device).get();//Concurrency::create_task().wait();
+	device->Status = CONNECTED;
+}
+
+void DisconnectDevice(BLE_Device* device)
+{
+	if (device->Status == DISCONNECTED)
+		return;
 }
