@@ -167,6 +167,9 @@ namespace TestLibrary
 
             [DllImport("CppBLE.dll", EntryPoint = "DisposeDevice", CallingConvention = CallingConvention.Cdecl)]
             public static extern unsafe void DisposeDevice(BLE_Device* device);
+
+            [DllImport("CppBLE.dll", EntryPoint = "CharacteristicRead", CallingConvention = CallingConvention.Cdecl)]
+            public static extern unsafe void CharacteristicRead(BLE_Characteristic* characteristic);
         }
 
         private List<BLE_Ptr<BLE_Device>> devices = new List<BLE_Ptr<BLE_Device>>();
@@ -273,7 +276,14 @@ namespace TestLibrary
                             {
                                 if(characteristic->IsReadable)
                                 {
-                                    Console.WriteLine("[W.I.P] Read Value: 0x0000000");
+                                    CharacteristicRead(characteristic);
+
+                                    StringBuilder value = new StringBuilder();
+
+                                    for(int i = 0; i < characteristic->Buffer.length; i++)
+                                        value.Append(characteristic->Buffer.data[i].ToString("X2"));
+
+                                    Console.WriteLine($"Read Value: {value.ToString()}");
                                 }
                                 else
                                 {
@@ -428,8 +438,8 @@ namespace TestLibrary
         public unsafe void OnDeviceFound(Impl.BLE_Device* device)
         {
             devices.Add(new Impl.BLE_Ptr<Impl.BLE_Device> { value = device });
-            GetServiceInfo(device);
             Console.WriteLine($"[INFO] Found new device: {device->Name}");
+            GetServiceInfo(device);
         }
     }
 }

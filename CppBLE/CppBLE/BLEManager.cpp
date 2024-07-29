@@ -47,10 +47,21 @@ void BLEManager::DisposeDevice(BLE_Device_EXP* exp_device)
 	delete pair;
 }
 
-void BLEManager::CharacteristicRead(BLE_Characteristic_EXP* exp_characteristic)
+void BLEManager::CharacteristicRead(BLE_Characteristic_EXP* characteristic_exp)
 {
+	auto characteristic_int = &EXP_CHARACTERISTIC_TO_CHARACTERISTIC_PAIR(characteristic_exp)->characteristic_int;	
+	auto readResult = characteristic_int->Characteristic.ReadValueAsync().get();
 	
+	auto dataValue = readResult.Value();
+	uint8_t* data = dataValue.data();
+	auto size = dataValue.Length();
+	
+	if (size > 128)
+		size = 128;
 
+	characteristic_exp->DataBuffer.length = size;
+	memcpy(&characteristic_exp->DataBuffer.data, data, static_cast<int>(size));
+	
 }
 
 void BLEManager::SetupWatcher()

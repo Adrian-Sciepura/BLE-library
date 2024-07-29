@@ -26,17 +26,17 @@ void AddOnDeviceFoundCallback(OnDeviceFoundCallback_EXP callback)
 	bleManager.AddOnDeviceFoundCallback(callback);
 }
 
-void GetServiceInfo(BLE_Device_EXP* exp_device)
+void GetServiceInfo(BLE_Device_EXP* device_exp)
 {
-	bleManager.GatherServiceInfo(exp_device);
+	bleManager.GatherServiceInfo(device_exp);
 }
 
-void DisposeDevice(BLE_Device_EXP* exp_device)
+void DisposeDevice(BLE_Device_EXP* device_exp)
 {
-	bleManager.DisposeDevice(exp_device);
+	bleManager.DisposeDevice(device_exp);
 }
 
-void CharacteristicRead(BLE_Characteristic_EXP* exp_characteristic)
+void CharacteristicRead(BLE_Characteristic_EXP* characteristic_exp)
 {
-
+	bleManager.CharacteristicRead(characteristic_exp);
 }
