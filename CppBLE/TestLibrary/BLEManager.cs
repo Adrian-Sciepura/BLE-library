@@ -1,5 +1,8 @@
-﻿using System.Runtime.InteropServices;
+﻿using System.Net;
+using System.Runtime.InteropServices;
 using System.Text;
+using static TestLibrary.BLEManager.Impl;
+using System.Xml.Linq;
 
 namespace TestLibrary
 {
@@ -49,11 +52,9 @@ namespace TestLibrary
             {
                 public fixed byte value[16];
 
-                public static explicit operator BLE_ShortUUID(BLE_LongUUID longUUID)
+                public static explicit operator UInt16(BLE_LongUUID longUUID)
                 {
-                    BLE_ShortUUID shortUUID = new BLE_ShortUUID();
-                    shortUUID.value = (UInt16)(longUUID.value[3] << 8 | longUUID.value[2]);
-                    return shortUUID;
+                    return (UInt16)(longUUID.value[1] << 8 | longUUID.value[0]);
                 }
 
                 public static explicit operator UInt32(BLE_LongUUID longUUID)
@@ -158,10 +159,11 @@ namespace TestLibrary
         }
 
         private List<Impl.BLE_Device> devices;
+        private BLE_UUID_Interpreter interpreter;
 
         public BLEManager()
         {
-            
+            interpreter = new BLE_UUID_Interpreter();
         }
 
         ~BLEManager()
@@ -182,7 +184,7 @@ namespace TestLibrary
             Impl.ResetData();
         }
 
-        public static unsafe void OnDeviceFound(Impl.BLE_Device* device)
+        public unsafe void OnDeviceFound(Impl.BLE_Device* device)
         {
             Impl.GetServiceInfo(device);
             if (device->Status == Impl.BLE_DeviceStatus.BASIC_INFO || device->Status == Impl.BLE_DeviceStatus.UNKNOWN)
@@ -190,7 +192,29 @@ namespace TestLibrary
                 return;
             }
 
-            Console.WriteLine(device->ToString());
+            
+
+            StringBuilder stringBuilder = new StringBuilder();
+            stringBuilder.AppendLine($"Device - Address: {device->Address.ToString("X")} | Name: {device->Name}");
+
+            var x = device->Services.length;
+            for (int i = 0; i < x; i++)
+            {
+                BLE_Service* service = device->Services.data[i].value;
+                interpreter.decodeServiceUUID.TryGetValue((UInt16)service->UUID, out string serviceName);
+
+                stringBuilder.AppendLine($"--- Service {i} - Name: {serviceName}");
+
+                var y = service->Characteristic.length;
+                for (int j = 0; j < y; j++)
+                {
+                    BLE_Characteristic* characteristic = service->Characteristic.data[j].value;
+                    interpreter.decodeCharacteristicUUID.TryGetValue((UInt16)characteristic->UUID, out string characteristicName);
+                    stringBuilder.AppendLine($"------ Characteristic {j} - Name: {characteristicName}");
+                }
+            }
+            
+            Console.WriteLine(stringBuilder.ToString());
         }
     }
 }
