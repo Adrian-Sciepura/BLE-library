@@ -145,13 +145,17 @@
   <ItemGroup>
     <ClInclude Include="BLEManager.h" />
     <ClInclude Include="CppBLE.h" />
+    <ClInclude Include="ExportedTypes.h" />
     <ClInclude Include="framework.h" />
+    <ClInclude Include="InternalTypes.h" />
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BLEManager.cpp" />
     <ClCompile Include="CppBLE.cpp" />
     <ClCompile Include="dllmain.cpp" />
+    <ClCompile Include="ExportedTypes.cpp" />
+    <ClCompile Include="InternalTypes.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>

@@ -3,7 +3,7 @@
 
 void Setup()
 {
-	bleManager.SetupWatcher();
+	bleManager.Setup();
 }
 
 void ResetData()
@@ -21,22 +21,17 @@ void StopSearching()
 	bleManager.StopSearching();
 }
 
-void AddOnDeviceFoundCallback(BLEManager::OnDeviceFoundCallback callback)
+void AddOnDeviceFoundCallback(OnDeviceFoundCallback_EXP callback)
 {
 	bleManager.AddOnDeviceFoundCallback(callback);
 }
 
-void ConnectToDevice(BLE_Device* device)
+void GetServiceInfo(BLE_Device_EXP* exp_device)
 {
-	if (device->Status == CONNECTED)
-		return;
-
-	bleManager.GatherServices(device).get();//Concurrency::create_task().wait();
-	device->Status = CONNECTED;
+	bleManager.GatherServiceInfo(exp_device);
 }
 
-void DisconnectDevice(BLE_Device* device)
+void DisposeDevice(BLE_Device_EXP* exp_device)
 {
-	if (device->Status == DISCONNECTED)
-		return;
+	bleManager.DisposeDevice(exp_device);
 }

@@ -12,8 +12,9 @@ namespace TestLibrary
 
             public enum BLE_DeviceStatus : byte
             {
-                Disconnected = 0,
-                Connected = 1
+                UNKNOWN = 0,
+                BASIC_INFO = 1,
+                EXTENDED_INFO = 2
             }
 
 
@@ -114,12 +115,12 @@ namespace TestLibrary
             public static extern void AddOnDeviceFoundCallback([MarshalAs(UnmanagedType.FunctionPtr)] OnDeviceFoundCallback callback);
 
 
-            [DllImport("CppBLE.dll", EntryPoint = "ConnectToDevice", CallingConvention = CallingConvention.Cdecl)]
-            public static extern unsafe void ConnectToDevice(BLE_Device* device);
+            [DllImport("CppBLE.dll", EntryPoint = "GetServiceInfo", CallingConvention = CallingConvention.Cdecl)]
+            public static extern unsafe void GetServiceInfo(BLE_Device* device);
 
 
-            [DllImport("CppBLE.dll", EntryPoint = "DisconnectDevice", CallingConvention = CallingConvention.Cdecl)]
-            public static extern unsafe void DisconnectDevice(BLE_Device* device);
+            [DllImport("CppBLE.dll", EntryPoint = "DisposeDevice", CallingConvention = CallingConvention.Cdecl)]
+            public static extern unsafe void DisposeDevice(BLE_Device* device);
         }
 
         private List<Impl.BLE_Device> devices;
@@ -149,9 +150,9 @@ namespace TestLibrary
 
         public static unsafe void OnDeviceFound(Impl.BLE_Device* device)
         {
-            Impl.ConnectToDevice(device);
+            Impl.GetServiceInfo(device);
             Console.WriteLine($"- Device - Address: {device->Address} | Name: {(string)device->Name}");
-            if (device->Status == Impl.BLE_DeviceStatus.Disconnected)
+            if (device->Status == Impl.BLE_DeviceStatus.BASIC_INFO || device->Status == Impl.BLE_DeviceStatus.UNKNOWN)
             {
                 //Console.WriteLine("ERROR: Device is disconnected");
                 return;
