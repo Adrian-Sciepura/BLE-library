@@ -6,20 +6,20 @@
 
 struct BLE_Characteristic_INT
 {
-	winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattCharacteristic Characteristic{ nullptr };
+	winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattCharacteristic Characteristic { nullptr };
 };
 
 
 struct BLE_Service_INT
 {
-	winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattDeviceService Service{ nullptr };
+	winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattDeviceService Service { nullptr };
 	BLE_Array_EXP<BLE_Characteristic_INT*> Characteristics;
 };
 
 
 struct BLE_Device_INT
 {
-	winrt::Windows::Devices::Bluetooth::BluetoothLEDevice Device{ nullptr };
+	winrt::Windows::Devices::Bluetooth::BluetoothLEDevice Device { nullptr };
 	BLE_Array_EXP<BLE_Service_INT*> Services;
 
 	~BLE_Device_INT()

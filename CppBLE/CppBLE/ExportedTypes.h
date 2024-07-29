@@ -67,7 +67,6 @@ struct BLE_LongUUID_EXP
 {
 	uint8_t value[16];
 
-	void SetData(const winrt::guid* winUUID);
 	void SetData(const winrt::guid&& winUUID);
 };
 
@@ -77,9 +76,10 @@ struct BLE_ShortUUID_EXP
 	uint16_t value;
 };
 
-struct BLE_ReadBuffer_EXP
+
+struct BLE_DataBuffer_EXP
 {
-	uint8_t buffer[256];
+	uint8_t data[128];
 	uint32_t length;
 };
 
@@ -89,6 +89,12 @@ struct BLE_Characteristic_EXP
 	BLE_LongUUID_EXP UUID;
 	struct BLE_Service_EXP* Service;
 	struct BLE_Device_EXP* Device;
+
+	BLE_OneByteBool_EXP IsReadable;
+	BLE_OneByteBool_EXP IsWritable;
+	BLE_OneByteBool_EXP IsNotifiable;
+
+	BLE_DataBuffer_EXP DataBuffer;
 };
 
 

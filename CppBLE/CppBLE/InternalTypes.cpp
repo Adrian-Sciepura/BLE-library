@@ -28,6 +28,12 @@ winrt::Windows::Foundation::IAsyncAction BLE_ServicePair_INT::InitCharacteristic
 		expCharacteristic->Service = &service_exp;
 		expCharacteristic->Device = service_exp.Device;
 		expCharacteristic->UUID.SetData(characteristic.Uuid());
+
+		auto characteristicProperties = characteristic.CharacteristicProperties();
+		expCharacteristic->IsReadable = characteristicProperties & winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattCharacteristicProperties::Read	? 1 : 0;
+		expCharacteristic->IsWritable = characteristicProperties & winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattCharacteristicProperties::Write ? 1 : 0;
+		expCharacteristic->IsNotifiable = characteristicProperties & winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattCharacteristicProperties::Notify ? 1 : 0;
+
 		intCharacteristic->Characteristic = characteristic;
 
 		i++;

@@ -37,20 +37,11 @@ void BLE_String_EXP::SetData(const wchar_t* newData)
 
 // ------ BLE_LONG_UUID_EXP ------
 
-void BLE_LongUUID_EXP::SetData(const winrt::guid* winUUID)
-{
-	uint8_t* data = value;
-	reinterpret_cast<uint32_t*>(data)[0] = winUUID->Data1;		// AA AA AA AA 00 00 00 00 00 00 00 00 00 00 00 00
-	reinterpret_cast<uint16_t*>(data + 4)[0] = winUUID->Data2;	// AA AA AA AA BB BB 00 00 00 00 00 00 00 00 00 00
-	reinterpret_cast<uint16_t*>(data + 6)[0] = winUUID->Data3;	// AA AA AA AA BB BB CC CC 00 00 00 00 00 00 00 00
-	memcpy(data + 8, winUUID->Data4, 8);				// AA AA AA AA BB BB CC CC DD DD DD DD DD DD DD DD	
-}
-
 void BLE_LongUUID_EXP::SetData(const winrt::guid&& winUUID)
 {
 	uint8_t* data = value;
 	reinterpret_cast<uint32_t*>(data)[0] = winUUID.Data1;		// AA AA AA AA 00 00 00 00 00 00 00 00 00 00 00 00
 	reinterpret_cast<uint16_t*>(data + 4)[0] = winUUID.Data2;	// AA AA AA AA BB BB 00 00 00 00 00 00 00 00 00 00
 	reinterpret_cast<uint16_t*>(data + 6)[0] = winUUID.Data3;	// AA AA AA AA BB BB CC CC 00 00 00 00 00 00 00 00
-	memcpy(data + 8, winUUID.Data4, 8);				// AA AA AA AA BB BB CC CC DD DD DD DD DD DD DD DD	
+	memcpy(data + 8, winUUID.Data4, 8);					// AA AA AA AA BB BB CC CC DD DD DD DD DD DD DD DD	
 }
