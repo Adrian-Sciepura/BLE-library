@@ -35,3 +35,8 @@ void DisposeDevice(BLE_Device_EXP* exp_device)
 {
 	bleManager.DisposeDevice(exp_device);
 }
+
+void CharacteristicRead(BLE_Characteristic_EXP* exp_characteristic)
+{
+
+}

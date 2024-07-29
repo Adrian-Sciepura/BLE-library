@@ -46,34 +46,11 @@ void BLE_LongUUID_EXP::SetData(const winrt::guid* winUUID)
 	memcpy(data + 8, winUUID->Data4, 8);				// AA AA AA AA BB BB CC CC DD DD DD DD DD DD DD DD	
 }
 
-
-// ------ BLE_SERVICE_EXP ------
-
-BLE_Service_EXP::BLE_Service_EXP()
+void BLE_LongUUID_EXP::SetData(const winrt::guid&& winUUID)
 {
-	Characteristics = nullptr;
-	NumberOfCharacteristics = 0;
-}
-
-BLE_Service_EXP::~BLE_Service_EXP()
-{
-	if (Characteristics != nullptr)
-		delete[] Characteristics;
-}
-
-
-// ------ BLE_DEVICE_EXP ------
-
-BLE_Device_EXP::BLE_Device_EXP()
-{
-	Address = 0;
-	Services = nullptr;
-	NumberOfServices = 0;
-	Status = UNKNOWN;
-}
-
-BLE_Device_EXP::~BLE_Device_EXP()
-{
-	if (Services != nullptr)
-		delete[] Services;
+	uint8_t* data = value;
+	reinterpret_cast<uint32_t*>(data)[0] = winUUID.Data1;		// AA AA AA AA 00 00 00 00 00 00 00 00 00 00 00 00
+	reinterpret_cast<uint16_t*>(data + 4)[0] = winUUID.Data2;	// AA AA AA AA BB BB 00 00 00 00 00 00 00 00 00 00
+	reinterpret_cast<uint16_t*>(data + 6)[0] = winUUID.Data3;	// AA AA AA AA BB BB CC CC 00 00 00 00 00 00 00 00
+	memcpy(data + 8, winUUID.Data4, 8);				// AA AA AA AA BB BB CC CC DD DD DD DD DD DD DD DD	
 }

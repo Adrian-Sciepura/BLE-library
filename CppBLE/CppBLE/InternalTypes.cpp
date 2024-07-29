@@ -1,34 +1,84 @@
 #include "pch.h"
 #include "InternalTypes.h"
 
-// ------ BLE_SERVICE_INT ------
-
-BLE_Service_INT::BLE_Service_INT()
+winrt::Windows::Foundation::IAsyncAction BLE_ServicePair_INT::InitCharacteristics(winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattDeviceService service)
 {
-	Characteristics = nullptr;
-	NumberOfCharacteristics = 0;
+	auto gatt = co_await service.GetCharacteristicsAsync();
+	auto gattCharacteristics = gatt.Characteristics();
+	auto numberOfCharacteristics = gattCharacteristics.Size();
+
+	this->characteristics.ResizeAndDestroyPrevious(numberOfCharacteristics);
+	service_exp.Characteristics.ResizeAndDestroyPrevious(numberOfCharacteristics);
+	service_int.Characteristics.ResizeAndDestroyPrevious(numberOfCharacteristics);
+
+	int i = 0;
+	for(auto&& characteristic : gattCharacteristics)
+	{
+		auto pairCharacteristic = &characteristics.data[i];
+
+		// Get GATT Characteristic pointers
+		auto expCharacteristic = &pairCharacteristic->characteristic_exp;
+		auto intCharacteristic = &pairCharacteristic->characteristic_int;
+
+		// Assign pointers to internal and exported characteristic objects
+		service_exp.Characteristics.data[i] = expCharacteristic;
+		service_int.Characteristics.data[i] = intCharacteristic;
+
+		// Assign specific characteristic values
+		expCharacteristic->Service = &service_exp;
+		expCharacteristic->Device = service_exp.Device;
+		expCharacteristic->UUID.SetData(characteristic.Uuid());
+		intCharacteristic->Characteristic = characteristic;
+
+		i++;
+	}
 }
 
-BLE_Service_INT::~BLE_Service_INT()
+void BLE_DevicePair_INT::InitBase(winrt::Windows::Devices::Bluetooth::BluetoothLEDevice device)
 {
-	if (Characteristics != nullptr)
-		delete[] Characteristics;
+	device_exp.Address = device.BluetoothAddress();
+	device_exp.Name.SetData(device.Name().c_str());
+	device_exp.Status = BASIC_INFO;
+
+	device_int.Device = device;
 }
 
-
-// ------ BLE_DEVICE_INT ------
-
-BLE_Device_INT::BLE_Device_INT()
+winrt::Windows::Foundation::IAsyncAction BLE_DevicePair_INT::InitServices()
 {
-	Services = nullptr;
-	NumberOfServices = 0;
+	if (device_exp.Status == EXTENDED_INFO || device_exp.Status == UNKNOWN)
+		co_return;
+	
+	device_exp.Status = EXTENDED_INFO;
+
+	auto gatt = co_await device_int.Device.GetGattServicesAsync();
+	auto gattServices = gatt.Services();
+	auto numberOfServices = gattServices.Size();
+	
+	this->services.ResizeAndDestroyPrevious(numberOfServices);
+	device_exp.Services.ResizeAndDestroyPrevious(numberOfServices);
+	device_int.Services.ResizeAndDestroyPrevious(numberOfServices);
+
+	int i = 0;
+	for (auto&& service : gattServices)
+	{
+		auto pairService = &services.data[i];
+
+		// Get GATT Characteristics pointers
+		auto expService = &pairService->service_exp;
+		auto intService = &pairService->service_int;
+
+		// Assign pointers to internal and exported service objects
+		device_exp.Services.data[i] = expService;
+		device_int.Services.data[i] = intService;
+
+		// Assign specific service values
+		expService->Device = &device_exp;
+		expService->UUID.SetData(service.Uuid());
+		intService->Service = service;
+		
+		// Init GATT Characteristics
+		co_await pairService->InitCharacteristics(service);
+		i++;
+	}
 }
 
-BLE_Device_INT::~BLE_Device_INT()
-{
-	if (Device != nullptr)
-		Device.Close();
-
-	if (Services != nullptr)
-		delete[] Services;
-}

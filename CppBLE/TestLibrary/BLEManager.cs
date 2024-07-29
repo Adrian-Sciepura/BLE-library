@@ -1,5 +1,4 @@
-﻿using System;
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using System.Text;
 
 namespace TestLibrary
@@ -17,6 +16,19 @@ namespace TestLibrary
                 EXTENDED_INFO = 2
             }
 
+            [StructLayout(LayoutKind.Sequential)]
+            public unsafe struct BLE_Ptr<T> where T : unmanaged
+            {
+                public T* value;
+            }
+
+            [StructLayout(LayoutKind.Sequential)]
+            public unsafe struct BLE_Array<T>
+            {
+                public T* data;
+                public UInt32 length;
+            }
+
 
             [StructLayout(LayoutKind.Sequential)]
             public unsafe struct BLE_String
@@ -25,9 +37,9 @@ namespace TestLibrary
                 public UInt32 length;
                 public UInt32 maxLength;
 
-                public static explicit operator string(BLE_String str)
+                public override string ToString()
                 {
-                    return Encoding.Unicode.GetString(str.value, (int)str.length);
+                    return Encoding.Unicode.GetString(this.value, (int)this.length);
                 }
             }
 
@@ -59,9 +71,11 @@ namespace TestLibrary
 
 
             [StructLayout(LayoutKind.Sequential)]
-            public struct BLE_Characteristic
+            public unsafe struct BLE_Characteristic
             {
                 public BLE_LongUUID UUID;
+                public BLE_Service* Service;
+                public BLE_Device* Device;
             }
 
 
@@ -69,9 +83,9 @@ namespace TestLibrary
             public unsafe struct BLE_Service
             {
                 public BLE_LongUUID UUID;
-                
-                public BLE_Characteristic* Characteristics;
-                public int NumberOfCharacteristics;
+                public BLE_Device* Device;
+
+                public BLE_Array<BLE_Ptr<BLE_Characteristic>> Characteristic;
             }
 
 
@@ -82,8 +96,29 @@ namespace TestLibrary
                 public BLE_String Name;
                 public BLE_DeviceStatus Status;
 
-                public BLE_Service* Services;
-                public int NumberOfServices;
+                public BLE_Array<BLE_Ptr<BLE_Service>> Services;
+
+                public override string ToString()
+                {
+                    StringBuilder stringBuilder = new StringBuilder();
+                    stringBuilder.AppendLine($"Device - Address: {Address} | Name: {Name}");
+
+                    var x = Services.length;
+                    for (int i = 0; i < x; i++)
+                    {
+                        BLE_Service* service = Services.data[i].value;
+                        stringBuilder.AppendLine($"--- Service {i} - UUID: {((UInt32)service->UUID).ToString("X")}");
+
+                        var y = service->Characteristic.length;
+                        for(int j = 0; j < y; j++)
+                        {
+                            BLE_Characteristic* characteristic = service->Characteristic.data[j].value;
+                            stringBuilder.AppendLine($"------ Characteristic {j} - UUID: {((UInt32)characteristic->UUID).ToString("X")}");
+                        }
+                    }
+                    return stringBuilder.ToString();
+
+                }
             }
 
 
@@ -91,7 +126,6 @@ namespace TestLibrary
 
             [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
             public unsafe delegate void OnDeviceFoundCallback(BLE_Device* device);
-
 
             // FUNCTION DECLARATIONS
 
@@ -151,27 +185,12 @@ namespace TestLibrary
         public static unsafe void OnDeviceFound(Impl.BLE_Device* device)
         {
             Impl.GetServiceInfo(device);
-            Console.WriteLine($"- Device - Address: {device->Address} | Name: {(string)device->Name}");
             if (device->Status == Impl.BLE_DeviceStatus.BASIC_INFO || device->Status == Impl.BLE_DeviceStatus.UNKNOWN)
             {
-                //Console.WriteLine("ERROR: Device is disconnected");
                 return;
             }
 
-            
-
-            for (int j = 0; j < device->NumberOfServices; j++)
-            {
-                var currentService = device->Services[j];
-                Console.WriteLine($"- - Service {j} - UUID: {((UInt32)currentService.UUID).ToString("X")}");
-
-                for (int k = 0; k < currentService.NumberOfCharacteristics; k++)
-                {
-                    var currentCharacteristic = currentService.Characteristics[k];
-                    Console.WriteLine($"- - - Characteristic {k} - UUID: {((UInt32)currentCharacteristic.UUID).ToString("X")}");
-                }
-            }
-
+            Console.WriteLine(device->ToString());
         }
     }
 }

@@ -18,9 +18,9 @@ extern "C" CPP_BLE_API void CPP_BLE_CALL AddOnDeviceFoundCallback(OnDeviceFoundC
 extern "C" CPP_BLE_API void CPP_BLE_CALL GetServiceInfo(BLE_Device_EXP* exp_device);
 extern "C" CPP_BLE_API void CPP_BLE_CALL DisposeDevice(BLE_Device_EXP* exp_device);
 
-// READ_FROM_CHARACTERISTIC
-// WRITE_TO_CHARACTERISTIC
-// SUBSCRIBE_TO_CHARACTERISTIC
-// UNSUBSCRIBE_FROM_CHARACTERISTIC
+extern "C" CPP_BLE_API void CPP_BLE_CALL CharacteristicRead(BLE_Characteristic_EXP* exp_characteristic);			// W.I.P.
+extern "C" CPP_BLE_API void CPP_BLE_CALL CharacteristicWrite(BLE_Characteristic_EXP* exp_characteristic);			// W.I.P.
+extern "C" CPP_BLE_API void CPP_BLE_CALL CharacteristicSubscribe(BLE_Characteristic_EXP* exp_characteristic);		// W.I.P.
+extern "C" CPP_BLE_API void CPP_BLE_CALL CharacteristicUnsubscribe(BLE_Characteristic_EXP* exp_characteristic);		// W.I.P.
 
 #endif
