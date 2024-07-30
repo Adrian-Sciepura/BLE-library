@@ -151,7 +151,7 @@ namespace CppBLE.Core
     }
 
     public delegate void OnDeviceFound(BLE_Device device);
-    public delegate void OnCharacteristicNotify(BLE_DataBuffer buffer);
+    public delegate void OnCharacteristicNotify(BLE_Characteristic sender, BLE_DataBuffer buffer);
 
     public class BLE_ShortUUID
     {
@@ -244,10 +244,10 @@ namespace CppBLE.Core
     {
         private unsafe readonly Impl.BLE_Characteristic* _characteristic_impl;
         private Impl.OnCharacteristicNotify _notifyCallback_impl;
-        private event OnCharacteristicNotify _notifyEvent;
         private BLE_DataBuffer _buffer;
         private BLE_ShortUUID _uuid;
 
+        public event OnCharacteristicNotify NotifyEvent;
 
         public bool IsReadable
         {
@@ -294,7 +294,7 @@ namespace CppBLE.Core
         public string Name => _uuid.GetCharacteristicName();
 
 
-        private unsafe void CharacteristicNotify(Impl.BLE_Characteristic* sender) => _notifyEvent?.Invoke(_buffer);
+        private unsafe void CharacteristicNotify(Impl.BLE_Characteristic* sender) => NotifyEvent?.Invoke(this, _buffer);
 
         public unsafe BLE_Characteristic(Impl.BLE_Characteristic* characteristic)
         {
@@ -316,6 +316,13 @@ namespace CppBLE.Core
         public void Write()
         {
             throw new NotImplementedException();
+        }
+        public void Notify(bool state)
+        {
+            unsafe
+            {
+                Impl.CharacteristicNotify(_characteristic_impl, state);
+            }
         }
     }
 

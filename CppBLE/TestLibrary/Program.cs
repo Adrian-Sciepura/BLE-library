@@ -70,11 +70,11 @@ namespace TestLibrary
                     break;
                 case 2:
                     var devices2 = manager.FoundDevices.Select(x => x.Name).ToArray();
-                    DrawCenteredMenu("Select Device", false, string.Empty, PrintCenteredToLeft, "Enter device number or -1 to return", devices2);
+                    DrawCenteredMenu("Select Device", false, string.Empty, PrintCenteredToLeft, "Enter device number or press ENTER to return", devices2);
                     break;
                 case 3:
                     var devices3 = manager.FoundDevices.Select(x => x.Name).ToArray();
-                    DrawCenteredMenu("Get Device Service Info", false, string.Empty, PrintCenteredToLeft, "Enter device number or -1 to return", devices3);
+                    DrawCenteredMenu("Get Device Service Info", false, string.Empty, PrintCenteredToLeft, "Enter device number or press ENTER to return", devices3);
                     break;
                 case 4:
                     List<string> args = new List<string>();
@@ -88,15 +88,17 @@ namespace TestLibrary
                     }
 
                     _offset = 30;
-                    DrawCenteredMenu("Select Service", true, string.Empty, PrintCenteredToLeft, "Enter service number or -1 to return", args.ToArray());
+                    DrawCenteredMenu("Select Service", true, string.Empty, PrintCenteredToLeft, "Enter service number or press ENTER to return", args.ToArray());
                     _offset = 15;
                     break;
                 case 5:
                     var characteristics = selectedService.Characteristics.Select(x => $"Characteristic - Name: {x.Name} - UUID: {x.UUID} - OPT: {x.IsReadable} {x.IsWritable} {x.IsNotifiable}").ToArray();
-                    DrawCenteredMenu("Select Characteristic", true, string.Empty, PrintCenteredToLeft, "Enter characteristic number or -1 to return", characteristics);
+                    _offset = 0;
+                    DrawCenteredMenu("Select Characteristic", false, string.Empty, PrintCenteredToLeft, "Enter characteristic number or press ENTER to return", characteristics);
+                    _offset = 15;
                     break;
                 case 6:
-                    DrawCenteredMenu("Characteristic Info", true, "=> ", PrintCenteredToLeft, "Enter 1 - READ, 2 - WRITE, 3 - NOTIFY or -1 to return", $"Name: XXXX" ,$"UUID: {selectedCharacteristic.UUID}", $"IsReadable: {selectedCharacteristic.IsReadable}", $"IsWritable: {selectedCharacteristic.IsWritable}", $"IsNotifiable: {selectedCharacteristic.IsNotifiable}");
+                    DrawCenteredMenu("Characteristic Info", true, "=> ", PrintCenteredToLeft, "1 - READ, 2 - WRITE, 3 - NOTIFY or press ENTER to return", $"Name: {selectedCharacteristic.Name}" ,$"UUID: {selectedCharacteristic.UUID}", $"IsReadable: {selectedCharacteristic.IsReadable}", $"IsWritable: {selectedCharacteristic.IsWritable}", $"IsNotifiable: {selectedCharacteristic.IsNotifiable}");
                     break;
             }
         }
@@ -239,9 +241,36 @@ namespace TestLibrary
                     if(choice == -1)
                     {
                         menuStage = 5;
+                        break;
+                    }
+                    
+                    if(choice == 1 && selectedCharacteristic.IsReadable)
+                    {
+                        var readResult = selectedCharacteristic.Read();
+                        Console.WriteLine($"[ACTION] Read result: {readResult.DataHex}");
+                        Console.WriteLine("[INFO] Press any key to continue...");
+                        Console.ReadKey();
+                    }
+                    else if(choice == 2 && selectedCharacteristic.IsWritable)
+                    {
+                        // TODO
+                    }
+                    else if(choice == 3 && selectedCharacteristic.IsNotifiable)
+                    {
+                        selectedCharacteristic.NotifyEvent += OnDeviceNotification;
+                        selectedCharacteristic.Notify(true);
+                        Console.WriteLine("[INFO] Notification enabled. Press any key to stop...");
+                        Console.ReadKey();
+                        selectedCharacteristic.Notify(false);
+                        selectedCharacteristic.NotifyEvent -= OnDeviceNotification;
                     }
                     break;
             }
+        }
+
+        private void OnDeviceNotification(BLE_Characteristic sender, BLE_DataBuffer buffer)
+        {
+            Console.Write($"\r[ACTION] Notification result: {buffer.DataHex}");
         }
     }
 }
