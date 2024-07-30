@@ -22,7 +22,7 @@ namespace TestLibrary
         private BLE_Characteristic selectedCharacteristic;
 
         private delegate void StringFormatFunction(string text);
-        private static int _menuWidth = 100;
+        private static int _menuWidth = 110;
         private static int _menuWidthHalf = _menuWidth / 2;
         private static int _offset = 15;
         private static string _separator = new string('-', _menuWidth);
@@ -36,13 +36,13 @@ namespace TestLibrary
         {
             manager.Setup();
             manager.DeviceFound += OnDeviceFound;
-            
+
             manager.StartSearching();
             DrawCenteredMenu("CppBLE DEMO", true, "=> ", PrintCentered, "", "Press any key to stop searching...");
             Console.ReadKey();
             manager.StopSearching();
 
-            while(running)
+            while (running)
             {
                 Console.Clear();
                 DrawMenu();
@@ -81,18 +81,18 @@ namespace TestLibrary
                     int i = 1;
                     foreach(var serv in selectedDevice.Services)
                     {
-                        args.Add($"{i}. ========= Service - Name: - UUID: {serv.UUID} =========");
+                        args.Add($"{i}. ========= Service - Name: {serv.Name} - UUID: {serv.UUID} =========");
                         foreach (var ch in serv.Characteristics)
-                            args.Add($"\t\tCharacteristic - Name: - UUID: {ch.UUID}");
+                            args.Add($"\tCharacteristic - Name: {ch.Name} - UUID: {ch.UUID}");
                         i++;
                     }
 
-                    _offset = 25;
+                    _offset = 30;
                     DrawCenteredMenu("Select Service", true, string.Empty, PrintCenteredToLeft, "Enter service number or -1 to return", args.ToArray());
                     _offset = 15;
                     break;
                 case 5:
-                    var characteristics = selectedService.Characteristics.Select(x => $"Characteristic - Name: - UUID: {x.UUID} - OPT: {x.IsReadable} {x.IsWritable} {x.IsNotifiable}").ToArray();
+                    var characteristics = selectedService.Characteristics.Select(x => $"Characteristic - Name: {x.Name} - UUID: {x.UUID} - OPT: {x.IsReadable} {x.IsWritable} {x.IsNotifiable}").ToArray();
                     DrawCenteredMenu("Select Characteristic", true, string.Empty, PrintCenteredToLeft, "Enter characteristic number or -1 to return", characteristics);
                     break;
                 case 6:
