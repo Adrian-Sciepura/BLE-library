@@ -37,8 +37,31 @@ winrt::Windows::Foundation::IAsyncAction BLE_ServicePair_INT::InitCharacteristic
 		expCharacteristic->IsReadable = (characteristicProperties & readFlag) == readFlag ? 1 : 0;
 		expCharacteristic->IsWritable = (characteristicProperties & writeFlag) == writeFlag ? 1 : 0;
 		expCharacteristic->IsNotifiable = (characteristicProperties & notifyFlag) == notifyFlag ? 1 : 0;
+		expCharacteristic->IsNotifying = 0;
 
 		intCharacteristic->Characteristic = characteristic;
+
+		// Setup notification event handler
+		if (expCharacteristic->IsNotifiable == 1)
+			intCharacteristic->Characteristic.ValueChanged(
+				[pairCharacteristic](
+					winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattCharacteristic sender,
+					winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattValueChangedEventArgs args) -> void
+				{
+					auto notificationResult = args.CharacteristicValue();
+					auto notificationData = notificationResult.data();
+					auto notificationDataLength = notificationResult.Length();
+
+					if(notificationDataLength > BLE_DATA_BUFFER_SIZE)
+						notificationDataLength = BLE_DATA_BUFFER_SIZE;
+
+					auto dataBuffer = &pairCharacteristic->characteristic_exp.DataBuffer;
+					dataBuffer->length = notificationDataLength;
+					memcpy(&dataBuffer->data, notificationData, notificationDataLength);
+
+					for (auto&& callback : pairCharacteristic->characteristic_int.NotifyCallbacks)
+						callback(&pairCharacteristic->characteristic_exp);
+				});
 
 		i++;
 	}
@@ -91,4 +114,3 @@ winrt::Windows::Foundation::IAsyncAction BLE_DevicePair_INT::InitServices()
 		i++;
 	}
 }
-

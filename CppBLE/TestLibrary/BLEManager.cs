@@ -1,4 +1,5 @@
-﻿using System.Runtime.InteropServices;
+﻿using System.Reflection.PortableExecutable;
+using System.Runtime.InteropServices;
 using System.Text;
 using static TestLibrary.BLEManager.Impl;
 
@@ -68,6 +69,7 @@ namespace TestLibrary
                 public UInt16 value;
             }
 
+
             [StructLayout(LayoutKind.Sequential)]
             public unsafe struct BLE_DataBuffer
             {
@@ -86,6 +88,7 @@ namespace TestLibrary
                 public bool IsReadable;
                 public bool IsWritable;
                 public bool IsNotifiable;
+                public bool IsNotifying;
 
                 public BLE_DataBuffer Buffer;
             }
@@ -109,28 +112,6 @@ namespace TestLibrary
                 public BLE_DeviceStatus Status;
 
                 public BLE_Array<BLE_Ptr<BLE_Service>> Services;
-
-                public override string ToString()
-                {
-                    StringBuilder stringBuilder = new StringBuilder();
-                    stringBuilder.AppendLine($"Device - Address: {Address} | Name: {Name}");
-
-                    var x = Services.length;
-                    for (int i = 0; i < x; i++)
-                    {
-                        BLE_Service* service = Services.data[i].value;
-                        stringBuilder.AppendLine($"--- Service {i} - UUID: {((UInt32)service->UUID).ToString("X")}");
-
-                        var y = service->Characteristic.length;
-                        for(int j = 0; j < y; j++)
-                        {
-                            BLE_Characteristic* characteristic = service->Characteristic.data[j].value;
-                            stringBuilder.AppendLine($"------ Characteristic {j} - UUID: {((UInt32)characteristic->UUID).ToString("X")}");
-                        }
-                    }
-                    return stringBuilder.ToString();
-
-                }
             }
 
 
@@ -139,14 +120,19 @@ namespace TestLibrary
             [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
             public unsafe delegate void OnDeviceFoundCallback(BLE_Device* device);
 
+            [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+            public unsafe delegate void OnCharacteristicNotify(BLE_Characteristic* sender);
+
+
+
             // FUNCTION DECLARATIONS
 
             [DllImport("CppBLE.dll", EntryPoint = "Setup", CallingConvention = CallingConvention.Cdecl)]
             public static extern void Setup();
 
 
-            [DllImport("CppBLE.dll", EntryPoint = "ResetData", CallingConvention = CallingConvention.Cdecl)]
-            public static extern void ResetData();
+            [DllImport("CppBLE.dll", EntryPoint = "Cleanup", CallingConvention = CallingConvention.Cdecl)]
+            public static extern void Cleanup();
 
 
             [DllImport("CppBLE.dll", EntryPoint = "StartSearching", CallingConvention = CallingConvention.Cdecl)]
@@ -168,13 +154,30 @@ namespace TestLibrary
             [DllImport("CppBLE.dll", EntryPoint = "DisposeDevice", CallingConvention = CallingConvention.Cdecl)]
             public static extern unsafe void DisposeDevice(BLE_Device* device);
 
+            
             [DllImport("CppBLE.dll", EntryPoint = "CharacteristicRead", CallingConvention = CallingConvention.Cdecl)]
             public static extern unsafe void CharacteristicRead(BLE_Characteristic* characteristic);
+
+
+            [DllImport("CppBLE.dll", EntryPoint = "CharacteristicNotify", CallingConvention = CallingConvention.Cdecl)]
+            public static extern unsafe void CharacteristicNotify(BLE_Characteristic* characteristic, bool state);
+
+
+            [DllImport("CppBLE.dll", EntryPoint = "CharacteristicSubscribe", CallingConvention = CallingConvention.Cdecl)]
+            public static extern unsafe void CharacteristicSubscribe(BLE_Characteristic* characteristic, [MarshalAs(UnmanagedType.FunctionPtr)] OnCharacteristicNotify callback);
+
+
+            [DllImport("CppBLE.dll", EntryPoint = "CharacteristicUnsubscribe", CallingConvention = CallingConvention.Cdecl)]
+            public static extern unsafe void CharacteristicUnsubscribe(BLE_Characteristic* characteristic, [MarshalAs(UnmanagedType.FunctionPtr)] OnCharacteristicNotify callback);
+
+
+            [DllImport("CppBLE.dll", EntryPoint = "CharacteristicUnsubscribeAll", CallingConvention = CallingConvention.Cdecl)]
+            public static extern unsafe void CharacteristicUnsubscribeAll(BLE_Characteristic* characteristic);
         }
 
         private List<BLE_Ptr<BLE_Device>> devices = new List<BLE_Ptr<BLE_Device>>();
         private BLE_UUID_Interpreter interpreter;
-
+        
         public BLEManager()
         {
             
@@ -195,6 +198,7 @@ namespace TestLibrary
         {
             Setup();
             OnDeviceFoundCallback callback = new OnDeviceFoundCallback(OnDeviceFound);
+            OnCharacteristicNotify notifyCallback = new OnCharacteristicNotify(OnCharacteristicNotify);
             AddOnDeviceFoundCallback(callback);
             StartSearching();
 
@@ -305,9 +309,14 @@ namespace TestLibrary
                             {
                                if(characteristic->IsNotifiable)
                                {
-                                   Console.WriteLine("Press any key to stop");
-                                   Console.WriteLine("\r[W.I.P] Notify Value: 0x0000000");
-                               }
+                                   CharacteristicSubscribe(characteristic, notifyCallback);
+                                   CharacteristicNotify(characteristic, true);
+                                   Console.WriteLine("[INFO] Notify started - Press any key to stop");
+                                   Console.ReadKey();
+                                   CharacteristicNotify(characteristic, false);
+                                   CharacteristicUnsubscribe(characteristic, notifyCallback);
+                                   Console.WriteLine("[INFO] Notify stopped - Press any key to continue");
+                                }
                                else
                                {
                                    Console.WriteLine("[ERROR] Characteristic is not notifiable");
@@ -322,7 +331,7 @@ namespace TestLibrary
                         continue;
                 }
             }
-            ResetData();
+            Cleanup();
         }
 
         
@@ -440,6 +449,16 @@ namespace TestLibrary
             devices.Add(new Impl.BLE_Ptr<Impl.BLE_Device> { value = device });
             Console.WriteLine($"[INFO] Found new device: {device->Name}");
             GetServiceInfo(device);
+        }
+
+        public unsafe void OnCharacteristicNotify(BLE_Characteristic* sender)
+        {
+            StringBuilder value = new StringBuilder();
+
+            for (int i = 0; i < sender->Buffer.length; i++)
+                value.Append(sender->Buffer.data[i].ToString("X2"));
+
+            Console.WriteLine($"\rNotify value: {value}");
         }
     }
 }

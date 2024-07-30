@@ -6,7 +6,7 @@ void Setup()
 	bleManager.Setup();
 }
 
-void ResetData()
+void Cleanup()
 {
 	bleManager.Cleanup();
 }
@@ -39,4 +39,24 @@ void DisposeDevice(BLE_Device_EXP* device_exp)
 void CharacteristicRead(BLE_Characteristic_EXP* characteristic_exp)
 {
 	bleManager.CharacteristicRead(characteristic_exp);
+}
+
+void CharacteristicNotify(BLE_Characteristic_EXP* characteristic_exp, BLE_OneByteBool_EXP state)
+{
+	bleManager.CharacteristicNotify(characteristic_exp, state);
+}
+
+void CharacteristicSubscribe(BLE_Characteristic_EXP* characteristic_exp, OnCharacteristicNotify_EXP callback)
+{
+	bleManager.CharacteristicSubscribe(characteristic_exp, callback);
+}
+
+void CharacteristicUnsubscribe(BLE_Characteristic_EXP* characteristic_exp, OnCharacteristicNotify_EXP callback)
+{
+	bleManager.CharacteristicUnsubscribe(characteristic_exp, callback);
+}
+
+void CharacteristicUnsubscribeAll(BLE_Characteristic_EXP* characteristic_exp)
+{
+	bleManager.CharacteristicUnsubscribeAll(characteristic_exp);
 }

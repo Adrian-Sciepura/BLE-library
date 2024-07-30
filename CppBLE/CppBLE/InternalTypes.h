@@ -7,6 +7,7 @@
 struct BLE_Characteristic_INT
 {
 	winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattCharacteristic Characteristic { nullptr };
+	std::list<OnCharacteristicNotify_EXP> NotifyCallbacks;
 };
 
 
@@ -30,13 +31,12 @@ struct BLE_Device_INT
 };
 
 
-
-
 struct BLE_CharacteristicPair_INT
 {
 	BLE_Characteristic_EXP characteristic_exp;
 	BLE_Characteristic_INT characteristic_int;
 };
+
 
 struct BLE_ServicePair_INT
 {
@@ -46,6 +46,7 @@ struct BLE_ServicePair_INT
 
 	winrt::Windows::Foundation::IAsyncAction InitCharacteristics(winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattDeviceService service);
 };
+
 
 struct BLE_DevicePair_INT
 {
@@ -57,14 +58,14 @@ struct BLE_DevicePair_INT
 	winrt::Windows::Foundation::IAsyncAction InitServices();
 };
 
+
 #define CREATE_OFFSET_VARIABLE(name, type, variable) constexpr static int name = reinterpret_cast<int>(&static_cast<type*>(nullptr)->variable);
 #define CONVERT_MACRO_BASE(input, result, offset) reinterpret_cast<result*>(reinterpret_cast<uintptr_t>(input) - offset)
 
 #pragma warning(push)
 #pragma warning(disable: 4302)
-class BLE_PAIR_CONSTANTS
+struct BLE_PAIR_CONSTANTS
 {
-public:
 	CREATE_OFFSET_VARIABLE(BLE_DEVICE_PAIR_EXP_OFFSET, BLE_DevicePair_INT, device_exp);
 	CREATE_OFFSET_VARIABLE(BLE_DEVICE_PAIR_INT_OFFSET, BLE_DevicePair_INT, device_int);
 

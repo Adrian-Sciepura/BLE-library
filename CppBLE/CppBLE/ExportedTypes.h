@@ -4,6 +4,8 @@
 typedef uint64_t BLE_DeviceAddress_EXP;
 typedef uint8_t BLE_OneByteBool_EXP;
 
+constexpr static int BLE_DATA_BUFFER_SIZE = 128;
+
 
 enum BLE_DeviceStatus_EXP : uint8_t
 {
@@ -79,7 +81,7 @@ struct BLE_ShortUUID_EXP
 
 struct BLE_DataBuffer_EXP
 {
-	uint8_t data[128];
+	uint8_t data[BLE_DATA_BUFFER_SIZE];
 	uint32_t length;
 };
 
@@ -93,6 +95,7 @@ struct BLE_Characteristic_EXP
 	BLE_OneByteBool_EXP IsReadable;
 	BLE_OneByteBool_EXP IsWritable;
 	BLE_OneByteBool_EXP IsNotifiable;
+	BLE_OneByteBool_EXP IsNotifying;
 
 	BLE_DataBuffer_EXP DataBuffer;
 };
@@ -117,5 +120,6 @@ struct BLE_Device_EXP
 };
 
 typedef void (*OnDeviceFoundCallback_EXP)(BLE_Device_EXP* exp_device);
+typedef void (*OnCharacteristicNotify_EXP)(BLE_Characteristic_EXP* characteristic_exp);
 
 #endif

@@ -5,20 +5,24 @@ BLEManager::BLEManager() : m_OnDeviceFoundCallback{ nullptr }
 {
 }
 
+
 void BLEManager::StartSearching()
 {
 	m_Watcher.Start();
 }
+
 
 void BLEManager::StopSearching()
 {
 	m_Watcher.Stop();
 }
 
+
 void BLEManager::Setup()
 {
 	SetupWatcher();
 }
+
 
 void BLEManager::Cleanup()
 {
@@ -26,15 +30,18 @@ void BLEManager::Cleanup()
 		delete device;
 }
 
+
 void BLEManager::AddOnDeviceFoundCallback(OnDeviceFoundCallback_EXP callback)
 {
 	m_OnDeviceFoundCallback = callback;
 }
 
+
 void BLEManager::GatherServiceInfo(BLE_Device_EXP* exp_device)
 {
 	EXP_DEVICE_TO_DEVICE_PAIR(exp_device)->InitServices().get();
 }
+
 
 void BLEManager::DisposeDevice(BLE_Device_EXP* exp_device)
 {
@@ -46,6 +53,7 @@ void BLEManager::DisposeDevice(BLE_Device_EXP* exp_device)
 
 	delete pair;
 }
+
 
 void BLEManager::CharacteristicRead(BLE_Characteristic_EXP* characteristic_exp)
 {
@@ -61,8 +69,55 @@ void BLEManager::CharacteristicRead(BLE_Characteristic_EXP* characteristic_exp)
 
 	characteristic_exp->DataBuffer.length = size;
 	memcpy(&characteristic_exp->DataBuffer.data, data, static_cast<int>(size));
-	
 }
+
+
+void BLEManager::CharacteristicNotify(BLE_Characteristic_EXP* characteristic_exp, BLE_OneByteBool_EXP state)
+{
+	if (characteristic_exp->IsNotifiable == 0 ||
+		(characteristic_exp->IsNotifying && state == 1) ||
+		(!characteristic_exp->IsNotifying && state == 0))
+		return;
+
+	auto characteristic_int = &EXP_CHARACTERISTIC_TO_CHARACTERISTIC_PAIR(characteristic_exp)->characteristic_int;
+	auto type = state == 0 ? GenericAttributeProfile::GattClientCharacteristicConfigurationDescriptorValue::None : GenericAttributeProfile::GattClientCharacteristicConfigurationDescriptorValue::Notify;
+
+	if (auto gattCommunicationStatus = characteristic_int->Characteristic.WriteClientCharacteristicConfigurationDescriptorAsync(type).get();
+		gattCommunicationStatus == GenericAttributeProfile::GattCommunicationStatus::Success)
+		characteristic_exp->IsNotifying = !characteristic_exp->IsNotifying;
+}
+
+
+void BLEManager::CharacteristicSubscribe(BLE_Characteristic_EXP * characteristic_exp, OnCharacteristicNotify_EXP callback)
+{
+	auto characteristic_int = &EXP_CHARACTERISTIC_TO_CHARACTERISTIC_PAIR(characteristic_exp)->characteristic_int;
+	auto notifyCallbacks = &characteristic_int->NotifyCallbacks;
+
+	if(ranges::find(*notifyCallbacks, callback) != notifyCallbacks->end())
+		return;
+
+	notifyCallbacks->push_back(callback);
+}
+
+
+void BLEManager::CharacteristicUnsubscribe(BLE_Characteristic_EXP* characteristic_exp, OnCharacteristicNotify_EXP callback)
+{
+	auto characteristic_int = &EXP_CHARACTERISTIC_TO_CHARACTERISTIC_PAIR(characteristic_exp)->characteristic_int;
+	auto notifyCallbacks = &characteristic_int->NotifyCallbacks;
+
+	if (auto it = ranges::find(*notifyCallbacks, callback); it != notifyCallbacks->end())
+		notifyCallbacks->erase(it);
+}
+
+
+void BLEManager::CharacteristicUnsubscribeAll(BLE_Characteristic_EXP* characteristic_exp)
+{
+	auto characteristic_int = &EXP_CHARACTERISTIC_TO_CHARACTERISTIC_PAIR(characteristic_exp)->characteristic_int;
+	auto notifyCallbacks = &characteristic_int->NotifyCallbacks;
+
+	notifyCallbacks->clear();
+}
+
 
 void BLEManager::SetupWatcher()
 {
@@ -87,6 +142,7 @@ IAsyncAction BLEManager::WatcherReceivedEvent(BluetoothLEAdvertisementWatcher se
 	m_Devices.push_back(device);
 	m_OnDeviceFoundCallback(&device->device_exp);
 }
+
 
 bool BLEManager::CheckIfDeviceExist(BLE_DeviceAddress_EXP address)
 {

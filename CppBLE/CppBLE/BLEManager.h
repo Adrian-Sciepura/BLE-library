@@ -12,7 +12,6 @@ using namespace Windows::Devices::Bluetooth::Advertisement;
 using namespace Windows::Foundation;
 using namespace Windows::Foundation::Collections;
 
-
 class BLEManager
 {
 public:
@@ -30,29 +29,23 @@ public:
 
 	void CharacteristicRead(BLE_Characteristic_EXP* exp_characteristic);
 
+	void CharacteristicNotify(BLE_Characteristic_EXP* characteristic_exp, BLE_OneByteBool_EXP state);
+	void CharacteristicSubscribe(BLE_Characteristic_EXP* characteristic_exp, OnCharacteristicNotify_EXP callback);
+	void CharacteristicUnsubscribe(BLE_Characteristic_EXP* characteristic_exp, OnCharacteristicNotify_EXP callback);
+	void CharacteristicUnsubscribeAll(BLE_Characteristic_EXP* characteristic_exp);
 private:
 	// ------- VARIABLES -------
-
 	BluetoothLEAdvertisementWatcher m_Watcher;
 	OnDeviceFoundCallback_EXP m_OnDeviceFoundCallback;
 	std::vector<BLE_DevicePair_INT*> m_Devices;
 
-
-
 	// ------- Setup -------
-	
 	void SetupWatcher();
 
-
-
 	// ------- Callbacks -------
-	
 	IAsyncAction WatcherReceivedEvent(BluetoothLEAdvertisementWatcher sender, BluetoothLEAdvertisementReceivedEventArgs args);
 	
-
-
 	// ------- Utils -------
-
 	bool CheckIfDeviceExist(BLE_DeviceAddress_EXP address);
 };
 
