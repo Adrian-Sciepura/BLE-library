@@ -2,6 +2,7 @@
 
 using System.Runtime.InteropServices;
 using System.Text;
+using CppBLE.DataTypes.Numeric;
 
 namespace CppBLE.Core
 {
@@ -180,7 +181,6 @@ namespace CppBLE.Core
     {
         private unsafe readonly Impl.BLE_DataBuffer* _buffer;
 
-        public unsafe Impl.BLE_DataBuffer* RawBuffer => _buffer;
         public int Length
         {
             get
@@ -237,6 +237,275 @@ namespace CppBLE.Core
         public unsafe BLE_DataBuffer(Impl.BLE_DataBuffer* buffer)
         {
             _buffer = buffer;
+        }
+
+        public byte GetByte(int offset)
+        {
+            unsafe
+            {
+                return _buffer->data[offset];
+            }
+        }
+
+        // ----- Little Endian -----
+        public UInt16 GetUInt16_LE(int offset)
+        {
+            unsafe
+            {
+                return (UInt16)(
+                    _buffer->data[offset + 1] << 8 |
+                    _buffer->data[offset]);
+            }
+        }
+        public UInt24 GetUInt24_LE(int offset)
+        {
+            unsafe
+            {
+                UInt24 value;
+                value.Byte0 = _buffer->data[offset + 2];
+                value.Byte1 = _buffer->data[offset + 1];
+                value.Byte2 = _buffer->data[offset];
+                return value;
+            }
+        }
+        public UInt32 GetUInt32_LE(int offset)
+        {
+            unsafe
+            {
+                return (UInt32)(
+                    _buffer->data[offset + 3] << 24 |
+                    _buffer->data[offset + 2] << 16 |
+                    _buffer->data[offset + 1] << 8 |
+                    _buffer->data[offset]);
+            }
+        }
+        public UInt48 GetUInt48_LE(int offset)
+        {
+            unsafe
+            {
+                return new UInt48()
+                {
+                    UInt16_0 = (UInt16)(_buffer->data[offset + 5] << 8 | _buffer->data[offset + 4]),
+                    UInt16_1 = (UInt16)(_buffer->data[offset + 3] << 8 | _buffer->data[offset + 2]),
+                    UInt16_2 = (UInt16)(_buffer->data[offset + 1] << 8 | _buffer->data[offset])
+                };
+            }
+        }
+        public UInt64 GetUInt64_LE(int offset)
+        {
+            unsafe
+            {
+                return (UInt64)(
+                    _buffer->data[offset + 7] << 56 |
+                    _buffer->data[offset + 6] << 48 |
+                    _buffer->data[offset + 5] << 40 |
+                    _buffer->data[offset + 4] << 32 |
+                    _buffer->data[offset + 3] << 24 |
+                    _buffer->data[offset + 2] << 16 |
+                    _buffer->data[offset + 1] << 8 |
+                    _buffer->data[offset]);
+            }
+        }
+        public UInt128 GetUInt128_LE(int offset)
+        {
+            unsafe
+            {
+                ulong upper = (ulong)(
+                    _buffer->data[offset + 15] << 56 |
+                    _buffer->data[offset + 14] << 48 |
+                    _buffer->data[offset + 13] << 40 |
+                    _buffer->data[offset + 12] << 32 |
+                    _buffer->data[offset + 11] << 24 |
+                    _buffer->data[offset + 10] << 16 |
+                    _buffer->data[offset + 9] << 8 |
+                    _buffer->data[offset + 8]);
+
+                ulong lower = (ulong)(
+                    _buffer->data[offset + 7] << 56 |
+                    _buffer->data[offset + 6] << 48 |
+                    _buffer->data[offset + 5] << 40 |
+                    _buffer->data[offset + 4] << 32 |
+                    _buffer->data[offset + 3] << 24 |
+                    _buffer->data[offset + 2] << 16 |
+                    _buffer->data[offset + 1] << 8 |
+                    _buffer->data[offset]);
+
+                return new UInt128(upper, lower);
+            }
+        }
+
+        public Int16 GetInt16_LE(int offset)
+        {
+            unsafe
+            {
+                return (Int16)(
+                    _buffer->data[offset + 1] << 8 |
+                    _buffer->data[offset]);
+            }
+        }
+        public Int24 GetInt24_LE(int offset)
+        {
+            unsafe
+            {
+                return new Int24()
+                {
+                    Byte0 = _buffer->data[offset + 2],
+                    Byte1 = _buffer->data[offset + 1],
+                    Byte2 = _buffer->data[offset]
+                };
+            }
+        }
+        public Int32 GetInt32_LE(int offset)
+        {
+            unsafe
+            {
+                return (Int32)(
+                    _buffer->data[offset + 3] << 24 |
+                    _buffer->data[offset + 2] << 16 |
+                    _buffer->data[offset + 1] << 8 |
+                    _buffer->data[offset]);
+            }
+        }
+        public Int48 GetInt48_LE(int offset)
+        {
+            unsafe
+            {
+                return new Int48()
+                {
+                    UInt16_0 = (UInt16)(_buffer->data[offset + 5] << 8 | _buffer->data[offset + 4]),
+                    UInt16_1 = (UInt16)(_buffer->data[offset + 3] << 8 | _buffer->data[offset + 2]),
+                    UInt16_2 = (UInt16)(_buffer->data[offset + 1] << 8 | _buffer->data[offset])
+                };
+            }
+        }
+        public Int64 GetInt64_LE(int offset)
+        {
+            unsafe
+            {
+                return (Int64)(
+                    _buffer->data[offset + 7] << 56 |
+                    _buffer->data[offset + 6] << 48 |
+                    _buffer->data[offset + 5] << 40 |
+                    _buffer->data[offset + 4] << 32 |
+                    _buffer->data[offset + 3] << 24 |
+                    _buffer->data[offset + 2] << 16 |
+                    _buffer->data[offset + 1] << 8 |
+                    _buffer->data[offset]);
+            }
+        }
+        public Int128 GetInt128_LE(int offset)
+        {
+            unsafe
+            {
+                ulong upper = (ulong)(
+                    _buffer->data[offset + 15] << 56 |
+                    _buffer->data[offset + 14] << 48 |
+                    _buffer->data[offset + 13] << 40 |
+                    _buffer->data[offset + 12] << 32 |
+                    _buffer->data[offset + 11] << 24 |
+                    _buffer->data[offset + 10] << 16 |
+                    _buffer->data[offset + 9] << 8 |
+                    _buffer->data[offset + 8]);
+
+                ulong lower = (ulong)(
+                    _buffer->data[offset + 7] << 56 |
+                    _buffer->data[offset + 6] << 48 |
+                    _buffer->data[offset + 5] << 40 |
+                    _buffer->data[offset + 4] << 32 |
+                    _buffer->data[offset + 3] << 24 |
+                    _buffer->data[offset + 2] << 16 |
+                    _buffer->data[offset + 1] << 8 |
+                    _buffer->data[offset]);
+
+                return new Int128(upper, lower);
+            }
+        }
+
+        // ----- Big Endian -----
+        public UInt16 GetUInt16_BE(int offset)
+        {
+            unsafe
+            {
+                return *(UInt16*)(_buffer->data + offset);
+            }
+        }
+        public UInt24 GetUInt24_BE(int offset)
+        {
+            unsafe
+            {
+                return *(UInt24*)(_buffer->data + offset);
+            }
+        }
+        public UInt32 GetUInt32_BE(int offset)
+        {
+            unsafe
+            {
+                return *(UInt32*)(_buffer->data + offset);
+            }
+        }
+        public UInt48 GetUInt48_BE(int offset)
+        {
+            unsafe
+            {
+                return *(UInt48*)(_buffer->data + offset);
+            }
+        }
+        public UInt64 GetUInt64_BE(int offset)
+        {
+            unsafe
+            {
+                return *(UInt64*)(_buffer->data + offset);
+            }
+        }
+        public UInt128 GetUInt128_BE(int offset)
+        {
+            unsafe
+            {
+                return *(UInt128*)(_buffer->data + offset);
+            }
+        }
+
+        public Int16 GetInt16_BE(int offset)
+        {
+            unsafe
+            {
+                return *(Int16*)(_buffer->data + offset);
+            }
+        }
+        public Int24 GetInt24_BE(int offset)
+        {
+            unsafe
+            {
+                return *(Int24*)(_buffer->data + offset);
+            }
+        }
+        public Int32 GetInt32_BE(int offset)
+        {
+            unsafe
+            {
+                return *(Int32*)(_buffer->data + offset);
+            }
+        }
+        public Int48 GetInt48_BE(int offset)
+        {
+            unsafe
+            {
+                return *(Int48*)(_buffer->data + offset);
+            }
+        }
+        public Int64 GetInt64_BE(int offset)
+        {
+            unsafe
+            {
+                return *(Int64*)(_buffer->data + offset);
+            }
+        }
+        public Int128 GetInt128_BE(int offset)
+        {
+            unsafe
+            {
+                return *(Int128*)(_buffer->data + offset);
+            }
         }
     }
 
