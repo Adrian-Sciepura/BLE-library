@@ -37,15 +37,15 @@ void BLEManager::AddOnDeviceFoundCallback(OnDeviceFoundCallback_EXP callback)
 }
 
 
-void BLEManager::GatherServiceInfo(BLE_Device_EXP* exp_device)
+void BLEManager::GatherServiceInfo(BLE_Device_EXP* device_exp)
 {
-	EXP_DEVICE_TO_DEVICE_PAIR(exp_device)->InitServices().get();
+	EXP_DEVICE_TO_DEVICE_PAIR(device_exp)->InitServices().get();
 }
 
 
-void BLEManager::DisposeDevice(BLE_Device_EXP* exp_device)
+void BLEManager::DisposeDevice(BLE_Device_EXP* device_exp)
 {
-	auto pair = EXP_DEVICE_TO_DEVICE_PAIR(exp_device);
+	auto pair = EXP_DEVICE_TO_DEVICE_PAIR(device_exp);
 	auto it = std::find(m_Devices.begin(), m_Devices.end(), pair);
 	
 	if(it != m_Devices.end())
@@ -71,6 +71,20 @@ void BLEManager::CharacteristicRead(BLE_Characteristic_EXP* characteristic_exp)
 	memcpy(&characteristic_exp->DataBuffer.data, data, static_cast<int>(size));
 }
 
+BLE_OneByteBool_EXP BLEManager::CharacteristicWrite(BLE_Characteristic_EXP* characteristic_exp)
+{
+	auto characteristic_int = &EXP_CHARACTERISTIC_TO_CHARACTERISTIC_PAIR(characteristic_exp)->characteristic_int;
+	auto data = characteristic_exp->DataBuffer.data;
+	auto size = characteristic_exp->DataBuffer.length;
+
+	auto writer = Windows::Storage::Streams::DataWriter();
+	writer.WriteBytes(array_view<uint8_t>(data, 5));
+	
+	//auto writeStatus = characteristic_int->Characteristic.WriteValueAsync(writer.DetachBuffer(), GenericAttributeProfile::GattWriteOption::WriteWithResponse).get();
+	auto writeStatus = characteristic_int->Characteristic.WriteValueWithResultAsync(writer.DetachBuffer(), GenericAttributeProfile::GattWriteOption::WriteWithResponse).get();
+	return writeStatus.Status() == GenericAttributeProfile::GattCommunicationStatus::Success ? 1 : 0;
+}
+
 
 void BLEManager::CharacteristicNotify(BLE_Characteristic_EXP* characteristic_exp, BLE_OneByteBool_EXP state)
 {
@@ -85,6 +99,21 @@ void BLEManager::CharacteristicNotify(BLE_Characteristic_EXP* characteristic_exp
 	if (auto gattCommunicationStatus = characteristic_int->Characteristic.WriteClientCharacteristicConfigurationDescriptorAsync(type).get();
 		gattCommunicationStatus == GenericAttributeProfile::GattCommunicationStatus::Success)
 		characteristic_exp->IsNotifying = !characteristic_exp->IsNotifying;
+}
+
+void BLEManager::CharacteristicIndicate(BLE_Characteristic_EXP* characteristic_exp, BLE_OneByteBool_EXP state)
+{
+	if(characteristic_exp->IsIndicatable == 0 ||
+		(characteristic_exp->IsIndicating && state == 1) ||
+		(!characteristic_exp->IsIndicating && state == 0))
+		return;
+
+	auto characteristic_int = &EXP_CHARACTERISTIC_TO_CHARACTERISTIC_PAIR(characteristic_exp)->characteristic_int;
+	auto type = state == 0 ? GenericAttributeProfile::GattClientCharacteristicConfigurationDescriptorValue::None : GenericAttributeProfile::GattClientCharacteristicConfigurationDescriptorValue::Indicate;
+
+	if (auto gattCommunicationStatus = characteristic_int->Characteristic.WriteClientCharacteristicConfigurationDescriptorAsync(type).get();
+		gattCommunicationStatus == GenericAttributeProfile::GattCommunicationStatus::Success)
+		characteristic_exp->IsIndicating = !characteristic_exp->IsIndicating;
 }
 
 

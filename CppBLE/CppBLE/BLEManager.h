@@ -24,15 +24,18 @@ public:
 	void Cleanup();
 	
 	void AddOnDeviceFoundCallback(OnDeviceFoundCallback_EXP callback);
-	void GatherServiceInfo(BLE_Device_EXP* exp_device);
-	void DisposeDevice(BLE_Device_EXP* exp_device);
+	void GatherServiceInfo(BLE_Device_EXP* device_exp);
+	void DisposeDevice(BLE_Device_EXP* device_exp);
 
-	void CharacteristicRead(BLE_Characteristic_EXP* exp_characteristic);
+	void CharacteristicRead(BLE_Characteristic_EXP* characteristic_exp);
+	BLE_OneByteBool_EXP CharacteristicWrite(BLE_Characteristic_EXP* characteristic_exp);
 
 	void CharacteristicNotify(BLE_Characteristic_EXP* characteristic_exp, BLE_OneByteBool_EXP state);
+	void CharacteristicIndicate(BLE_Characteristic_EXP* characteristic_exp, BLE_OneByteBool_EXP state);
 	void CharacteristicSubscribe(BLE_Characteristic_EXP* characteristic_exp, OnCharacteristicNotify_EXP callback);
 	void CharacteristicUnsubscribe(BLE_Characteristic_EXP* characteristic_exp, OnCharacteristicNotify_EXP callback);
 	void CharacteristicUnsubscribeAll(BLE_Characteristic_EXP* characteristic_exp);
+
 private:
 	// ------- VARIABLES -------
 	BluetoothLEAdvertisementWatcher m_Watcher;

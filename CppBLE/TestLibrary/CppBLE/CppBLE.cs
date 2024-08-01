@@ -74,9 +74,15 @@ namespace CppBLE.Core
             public BLE_Device* Device;
 
             public bool IsReadable;
+
             public bool IsWritable;
+            public bool IsWritableWithoutResponse;
+
             public bool IsNotifiable;
             public bool IsNotifying;
+
+            public bool IsIndicatable;
+            public bool IsIndicating;
 
             public BLE_DataBuffer Buffer;
         }
@@ -137,9 +143,15 @@ namespace CppBLE.Core
 
         [DllImport("CppBLE.dll", EntryPoint = "CharacteristicRead", CallingConvention = CallingConvention.Cdecl)]
         public static extern unsafe void CharacteristicRead(BLE_Characteristic* characteristic);
+        
+        [DllImport("CppBLE.dll", EntryPoint = "CharacteristicWrite", CallingConvention = CallingConvention.Cdecl)]
+        public static extern unsafe bool CharacteristicWrite(BLE_Characteristic* characteristic);
 
         [DllImport("CppBLE.dll", EntryPoint = "CharacteristicNotify", CallingConvention = CallingConvention.Cdecl)]
         public static extern unsafe void CharacteristicNotify(BLE_Characteristic* characteristic, bool state);
+
+        [DllImport("CppBLE.dll", EntryPoint = "CharacteristicIndicate", CallingConvention = CallingConvention.Cdecl)]
+        public static extern unsafe void CharacteristicIndicate(BLE_Characteristic* characteristic, bool state);
 
         [DllImport("CppBLE.dll", EntryPoint = "CharacteristicSubscribe", CallingConvention = CallingConvention.Cdecl)]
         public static extern unsafe void CharacteristicSubscribe(BLE_Characteristic* characteristic, [MarshalAs(UnmanagedType.FunctionPtr)] OnCharacteristicNotify callback);
@@ -152,7 +164,7 @@ namespace CppBLE.Core
     }
 
     public delegate void OnDeviceFound(BLE_Device device);
-    public delegate void OnCharacteristicNotify(BLE_Characteristic sender, BLE_DataBuffer buffer);
+    public delegate void OnCharacteristicBufferUpdate(BLE_Characteristic sender, BLE_DataBuffer buffer);
 
     public class BLE_ShortUUID
     {
@@ -507,6 +519,41 @@ namespace CppBLE.Core
                 return *(Int128*)(_buffer->data + offset);
             }
         }
+
+        
+        // ----- Writing -----
+        public bool WriteStructToBuffer<T>(ref T obj, int offset) where T : struct
+        {
+            int size = Marshal.SizeOf<T>();
+
+            if (size + offset > 128)
+                return false;
+
+            unsafe
+            {
+                fixed (void* objPtr = &obj)
+                {
+                    Buffer.MemoryCopy(objPtr, _buffer->data + offset, 128 - offset, size);
+                }
+            }
+
+            return true;
+        }
+        public bool WriteArrayToBuffer(byte[] bytes, int offset)
+        {
+            if(bytes.Length + offset > 128)
+                return false;
+
+            unsafe
+            {
+                fixed (void* bytesPtr = bytes)
+                {
+                    Buffer.MemoryCopy(bytesPtr, _buffer->data + offset, 128 - offset, bytes.Length);
+                }
+            }
+
+            return true;
+        }
     }
 
     public class BLE_Characteristic
@@ -516,7 +563,7 @@ namespace CppBLE.Core
         private BLE_DataBuffer _buffer;
         private BLE_ShortUUID _uuid;
 
-        public event OnCharacteristicNotify NotifyEvent;
+        public event OnCharacteristicBufferUpdate BufferUpdate;
 
         public bool IsReadable
         {
@@ -535,6 +582,16 @@ namespace CppBLE.Core
                 unsafe
                 {
                     return _characteristic_impl->IsWritable;
+                }
+            }
+        }
+        public bool IsWritableWithoutResponse
+        {
+            get
+            {
+                unsafe
+                {
+                    return _characteristic_impl->IsWritableWithoutResponse;
                 }
             }
         }
@@ -558,18 +615,37 @@ namespace CppBLE.Core
                 }
             }
         }
+        public bool IsIndicatable
+        {
+            get
+            {
+                unsafe
+                {
+                    return _characteristic_impl->IsIndicatable;
+                }
+            }
+        }
+        public bool IsIndicating
+        {
+            get
+            {
+                unsafe
+                {
+                    return _characteristic_impl->IsIndicating;
+                }
+            }
+        }
         public BLE_DataBuffer Buffer => _buffer;
         public BLE_ShortUUID UUID => _uuid;
         public string Name => _uuid.GetCharacteristicName();
 
-
-        private unsafe void CharacteristicNotify(Impl.BLE_Characteristic* sender) => NotifyEvent?.Invoke(this, _buffer);
+        private unsafe void CharacteristicBufferUpdate(Impl.BLE_Characteristic* sender) => BufferUpdate?.Invoke(this, _buffer);
 
         public unsafe BLE_Characteristic(Impl.BLE_Characteristic* characteristic)
         {
             _characteristic_impl = characteristic;
             _buffer = new BLE_DataBuffer(&characteristic->Buffer);
-            _notifyCallback_impl = new Impl.OnCharacteristicNotify(CharacteristicNotify);
+            _notifyCallback_impl = new Impl.OnCharacteristicNotify(CharacteristicBufferUpdate);
             _uuid = new BLE_ShortUUID((UInt16)characteristic->UUID);
             Impl.CharacteristicSubscribe(_characteristic_impl, _notifyCallback_impl);
         }
@@ -582,15 +658,25 @@ namespace CppBLE.Core
 
             return _buffer;
         }
-        public void Write()
+        public bool Write()
         {
-            throw new NotImplementedException();
+            unsafe
+            {
+                return Impl.CharacteristicWrite(_characteristic_impl);
+            }
         }
         public void Notify(bool state)
         {
             unsafe
             {
                 Impl.CharacteristicNotify(_characteristic_impl, state);
+            }
+        }
+        public void Indicate(bool state)
+        {
+            unsafe
+            {
+                Impl.CharacteristicIndicate(_characteristic_impl, state);
             }
         }
     }

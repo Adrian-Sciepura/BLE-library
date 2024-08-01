@@ -98,7 +98,7 @@ namespace TestLibrary
                     _offset = 15;
                     break;
                 case 6:
-                    DrawCenteredMenu("Characteristic Info", true, "=> ", PrintCenteredToLeft, "1 - READ, 2 - WRITE, 3 - NOTIFY or press ENTER to return", $"Name: {selectedCharacteristic.Name}" ,$"UUID: {selectedCharacteristic.UUID}", $"IsReadable: {selectedCharacteristic.IsReadable}", $"IsWritable: {selectedCharacteristic.IsWritable}", $"IsNotifiable: {selectedCharacteristic.IsNotifiable}");
+                    DrawCenteredMenu("Characteristic Info", true, "=> ", PrintCenteredToLeft, "1 - READ, 2 - WRITE, 3 - NOTIFY, 4 - INDICATE or press ENTER to return", $"Name: {selectedCharacteristic.Name}" ,$"UUID: {selectedCharacteristic.UUID}", $"IsReadable: {selectedCharacteristic.IsReadable}", $"IsWritable: {selectedCharacteristic.IsWritable}", $"IsWritableWithoutResponse: {selectedCharacteristic.IsWritableWithoutResponse}", $"IsNotifiable: {selectedCharacteristic.IsNotifiable}", $"IsIndicatable: {selectedCharacteristic.IsIndicatable}");
                     break;
             }
         }
@@ -253,24 +253,57 @@ namespace TestLibrary
                     }
                     else if(choice == 2 && selectedCharacteristic.IsWritable)
                     {
-                        // TODO
+                        Console.Write("[INFO] Enter value in hex: ");
+                        string hexValue = Console.ReadLine();
+
+                        if (hexValue.Length % 2 != 0)
+                            return;
+
+                        byte[] data = new byte[hexValue.Length / 2];
+                        for(int i = 0; i < data.Length; i++)
+                            data[i] = Convert.ToByte(hexValue.Substring(i * 2, 2), 16);
+
+                        selectedCharacteristic.Buffer.WriteArrayToBuffer(data, 0);
+
+                        Console.WriteLine("[INFO] Data send to service characteristic with status: " + (selectedCharacteristic.Write() ? "SUCCESS" : "FAILED"));
+                        Console.WriteLine(selectedCharacteristic.IsIndicatable ? "[INFO] Waiting for response" : "[INFO] Press any key to continue");
+                        Console.ReadKey();
                     }
                     else if(choice == 3 && selectedCharacteristic.IsNotifiable)
                     {
-                        selectedCharacteristic.NotifyEvent += OnDeviceNotification;
+                        selectedCharacteristic.BufferUpdate += OnCharacteristicBufferValueChanged;
                         selectedCharacteristic.Notify(true);
                         Console.WriteLine("[INFO] Notification enabled. Press any key to stop...");
                         Console.ReadKey();
                         selectedCharacteristic.Notify(false);
-                        selectedCharacteristic.NotifyEvent -= OnDeviceNotification;
+                        selectedCharacteristic.BufferUpdate -= OnCharacteristicBufferValueChanged;
+                    }
+                    else if(choice == 4 && selectedCharacteristic.IsIndicatable)
+                    {
+                        if(selectedCharacteristic.IsIndicating)
+                        {
+                            Console.WriteLine("[INFO] Indication already enabled => Turning off");
+                            selectedCharacteristic.Indicate(false);
+                            selectedCharacteristic.BufferUpdate -= OnCharacteristicBufferValueChanged;
+                            Console.WriteLine("[INFO] Indication disabled");
+                        }
+                        else
+                        {
+                            Console.WriteLine("[INFO] Enabling indication");
+                            selectedCharacteristic.BufferUpdate += OnCharacteristicBufferValueChanged;
+                            selectedCharacteristic.Indicate(true);
+                            Console.WriteLine("[INFO] Indication enabled");
+                        }
+                        Console.WriteLine("[INFO] Press any key to continue...");
+                        Console.ReadKey();
                     }
                     break;
             }
         }
 
-        private void OnDeviceNotification(BLE_Characteristic sender, BLE_DataBuffer buffer)
+        private void OnCharacteristicBufferValueChanged(BLE_Characteristic sender, BLE_DataBuffer buffer)
         {
-            Console.Write($"\r[ACTION] Notification result: {buffer.DataHex}");
+            Console.Write($"\r[ACTION] Received new buffer from device: {buffer.DataHex}");
         }
     }
 }

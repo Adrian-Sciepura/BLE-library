@@ -93,9 +93,15 @@ struct BLE_Characteristic_EXP
 	struct BLE_Device_EXP* Device;
 
 	BLE_OneByteBool_EXP IsReadable;
+	
 	BLE_OneByteBool_EXP IsWritable;
+	BLE_OneByteBool_EXP IsWriteableWithoutResponse;
+	
 	BLE_OneByteBool_EXP IsNotifiable;
 	BLE_OneByteBool_EXP IsNotifying;
+
+	BLE_OneByteBool_EXP IsIndicatable;
+	BLE_OneByteBool_EXP IsIndicating;
 
 	BLE_DataBuffer_EXP DataBuffer;
 };

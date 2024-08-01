@@ -31,13 +31,20 @@ winrt::Windows::Foundation::IAsyncAction BLE_ServicePair_INT::InitCharacteristic
 
 		auto characteristicProperties = characteristic.CharacteristicProperties();
 		auto readFlag = winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattCharacteristicProperties::Read;
+
 		auto writeFlag = winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattCharacteristicProperties::Write;
+		auto writeNoResponseFlag = winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattCharacteristicProperties::WriteWithoutResponse;
+		
 		auto notifyFlag = winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattCharacteristicProperties::Notify;
+		auto indicateFlag = winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattCharacteristicProperties::Indicate;
 
 		expCharacteristic->IsReadable = (characteristicProperties & readFlag) == readFlag ? 1 : 0;
 		expCharacteristic->IsWritable = (characteristicProperties & writeFlag) == writeFlag ? 1 : 0;
+		expCharacteristic->IsWriteableWithoutResponse = (characteristicProperties & writeNoResponseFlag) == writeNoResponseFlag ? 1 : 0;
 		expCharacteristic->IsNotifiable = (characteristicProperties & notifyFlag) == notifyFlag ? 1 : 0;
+		expCharacteristic->IsIndicatable = (characteristicProperties & indicateFlag) == indicateFlag ? 1 : 0;
 		expCharacteristic->IsNotifying = 0;
+		expCharacteristic->IsIndicating = 0;
 
 		intCharacteristic->Characteristic = characteristic;
 

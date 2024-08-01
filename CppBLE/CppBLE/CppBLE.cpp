@@ -41,9 +41,19 @@ void CharacteristicRead(BLE_Characteristic_EXP* characteristic_exp)
 	bleManager.CharacteristicRead(characteristic_exp);
 }
 
+BLE_OneByteBool_EXP CharacteristicWrite(BLE_Characteristic_EXP* characteristic_exp)
+{
+	return bleManager.CharacteristicWrite(characteristic_exp);
+}
+
 void CharacteristicNotify(BLE_Characteristic_EXP* characteristic_exp, BLE_OneByteBool_EXP state)
 {
 	bleManager.CharacteristicNotify(characteristic_exp, state);
+}
+
+void CharacteristicIndicate(BLE_Characteristic_EXP* characteristic_exp, BLE_OneByteBool_EXP state)
+{
+	bleManager.CharacteristicIndicate(characteristic_exp, state);
 }
 
 void CharacteristicSubscribe(BLE_Characteristic_EXP* characteristic_exp, OnCharacteristicNotify_EXP callback)
