@@ -3,6 +3,7 @@
 
 winrt::Windows::Foundation::IAsyncAction BLE_ServicePair_INT::InitCharacteristics(winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattDeviceService service)
 {
+	LOG_MESSAGE("----> Initializing service characteristics");
 	auto gatt = co_await service.GetCharacteristicsAsync();
 	auto gattCharacteristics = gatt.Characteristics();
 	auto numberOfCharacteristics = gattCharacteristics.Size();
@@ -48,8 +49,10 @@ winrt::Windows::Foundation::IAsyncAction BLE_ServicePair_INT::InitCharacteristic
 
 		intCharacteristic->Characteristic = characteristic;
 
+		LOG_MESSAGE("--> Found characteristic: ", DebugLogger::hexBuffer { .data = expCharacteristic->UUID.value, .length = 16 } );
+		
 		// Setup notification event handler
-		if (expCharacteristic->IsNotifiable == 1)
+		if (expCharacteristic->IsNotifiable)
 			intCharacteristic->Characteristic.ValueChanged(
 				[pairCharacteristic](
 					winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattCharacteristic sender,
@@ -65,7 +68,11 @@ winrt::Windows::Foundation::IAsyncAction BLE_ServicePair_INT::InitCharacteristic
 					auto dataBuffer = &pairCharacteristic->characteristic_exp.DataBuffer;
 					dataBuffer->length = notificationDataLength;
 					memcpy(&dataBuffer->data, notificationData, notificationDataLength);
-
+				
+					LOG_MESSAGE("Received new buffer from characteristic");
+					LOG_MESSAGE("New buffer content: ", DebugLogger::hexBuffer{ .data = dataBuffer->data, .length = dataBuffer->length });
+					LOG_MESSAGE("Invoking external callbacks ", "(number of registered callbacks: ", pairCharacteristic->characteristic_int.NotifyCallbacks.size(), ")");
+					
 					for (auto&& callback : pairCharacteristic->characteristic_int.NotifyCallbacks)
 						callback(&pairCharacteristic->characteristic_exp);
 				});
@@ -74,11 +81,14 @@ winrt::Windows::Foundation::IAsyncAction BLE_ServicePair_INT::InitCharacteristic
 	}
 }
 
+
 void BLE_DevicePair_INT::InitBase(winrt::Windows::Devices::Bluetooth::BluetoothLEDevice device)
 {
+	LOG_MESSAGE("Initializing device base info");
 	device_exp.Address = device.BluetoothAddress();
 	device_exp.Name.SetData(device.Name().c_str());
 	device_exp.Status = BASIC_INFO;
+	LOG_MESSAGE("Device name: ", device_exp.Name.GetWideString());
 
 	device_int.Device = device;
 }
@@ -87,6 +97,8 @@ winrt::Windows::Foundation::IAsyncAction BLE_DevicePair_INT::InitServices()
 {
 	if (device_exp.Status == EXTENDED_INFO || device_exp.Status == UNKNOWN)
 		co_return;
+
+	LOG_MESSAGE("--------> Initializing services of device: ", device_exp.Name.GetWideString());
 	
 	device_exp.Status = EXTENDED_INFO;
 
@@ -116,6 +128,8 @@ winrt::Windows::Foundation::IAsyncAction BLE_DevicePair_INT::InitServices()
 		expService->UUID.SetData(service.Uuid());
 		intService->Service = service;
 		
+		LOG_MESSAGE("------> Found service: ", DebugLogger::hexBuffer { .data = expService->UUID.value, .length = 16} );
+
 		// Init GATT Characteristics
 		co_await pairService->InitCharacteristics(service);
 		i++;

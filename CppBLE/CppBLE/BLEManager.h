@@ -2,6 +2,7 @@
 #define CPP_BLE_MANAGER_H
 
 #include "pch.h"
+#include "DebugLogger.h"
 #include "ExportedTypes.h"
 #include "InternalTypes.h"
 

@@ -2,6 +2,7 @@
 #define CPP_BLE_INTERNAL_TYPES_H
 
 #include "pch.h"
+#include "DebugLogger.h"
 #include "ExportedTypes.h"
 
 struct BLE_Characteristic_INT

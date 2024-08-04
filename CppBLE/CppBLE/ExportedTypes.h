@@ -1,6 +1,8 @@
 #ifndef CPP_BLE_EXPORTED_TYPES_H
 #define CPP_BLE_EXPORTED_TYPES_H
 
+#include "DebugLogger.h"
+
 typedef uint64_t BLE_DeviceAddress_EXP;
 typedef uint8_t BLE_OneByteBool_EXP;
 
@@ -62,6 +64,7 @@ struct BLE_String_EXP
 	~BLE_String_EXP();
 
 	void SetData(const wchar_t* newData);
+	std::wstring GetWideString();
 };
 
 

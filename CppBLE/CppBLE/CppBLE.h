@@ -4,6 +4,7 @@
 #define CPP_BLE_API __declspec(dllexport)
 #define CPP_BLE_CALL __cdecl
 
+#include "DebugLogger.h"
 #include "BLEManager.h"
 inline BLEManager bleManager;
 

@@ -34,6 +34,11 @@ void BLE_String_EXP::SetData(const wchar_t* newData)
 	wcscpy_s(reinterpret_cast<wchar_t*>(data), noOfElements, newData);
 }
 
+std::wstring BLE_String_EXP::GetWideString()
+{
+	return std::wstring(reinterpret_cast<wchar_t*>(data), length / sizeof(wchar_t) - 1);
+}
+
 
 // ------ BLE_LONG_UUID_EXP ------
 

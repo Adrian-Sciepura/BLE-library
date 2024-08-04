@@ -78,9 +78,7 @@ BLE_OneByteBool_EXP BLEManager::CharacteristicWrite(BLE_Characteristic_EXP* char
 	auto size = characteristic_exp->DataBuffer.length;
 
 	auto writer = Windows::Storage::Streams::DataWriter();
-	writer.WriteBytes(array_view<uint8_t>(data, 5));
-	
-	//auto writeStatus = characteristic_int->Characteristic.WriteValueAsync(writer.DetachBuffer(), GenericAttributeProfile::GattWriteOption::WriteWithResponse).get();
+	writer.WriteBytes(array_view<uint8_t>(characteristic_exp->DataBuffer.data, 5));
 	auto writeStatus = characteristic_int->Characteristic.WriteValueWithResultAsync(writer.DetachBuffer(), GenericAttributeProfile::GattWriteOption::WriteWithResponse).get();
 	return writeStatus.Status() == GenericAttributeProfile::GattCommunicationStatus::Success ? 1 : 0;
 }
@@ -93,12 +91,21 @@ void BLEManager::CharacteristicNotify(BLE_Characteristic_EXP* characteristic_exp
 		(!characteristic_exp->IsNotifying && state == 0))
 		return;
 
+	LOG_MESSAGE("Switching notification status to: ", state == 0 ? "false" : "true");
 	auto characteristic_int = &EXP_CHARACTERISTIC_TO_CHARACTERISTIC_PAIR(characteristic_exp)->characteristic_int;
 	auto type = state == 0 ? GenericAttributeProfile::GattClientCharacteristicConfigurationDescriptorValue::None : GenericAttributeProfile::GattClientCharacteristicConfigurationDescriptorValue::Notify;
 
 	if (auto gattCommunicationStatus = characteristic_int->Characteristic.WriteClientCharacteristicConfigurationDescriptorAsync(type).get();
 		gattCommunicationStatus == GenericAttributeProfile::GattCommunicationStatus::Success)
+	{
 		characteristic_exp->IsNotifying = !characteristic_exp->IsNotifying;
+		LOG_MESSAGE("Successfully changed status");
+	}
+	else
+	{
+		LOG_ERROR("Failed to change status");
+	}
+
 }
 
 void BLEManager::CharacteristicIndicate(BLE_Characteristic_EXP* characteristic_exp, BLE_OneByteBool_EXP state)
@@ -108,12 +115,20 @@ void BLEManager::CharacteristicIndicate(BLE_Characteristic_EXP* characteristic_e
 		(!characteristic_exp->IsIndicating && state == 0))
 		return;
 
+	LOG_MESSAGE("Switching indicate status to: ", state == 0 ? "false" : "true");
 	auto characteristic_int = &EXP_CHARACTERISTIC_TO_CHARACTERISTIC_PAIR(characteristic_exp)->characteristic_int;
 	auto type = state == 0 ? GenericAttributeProfile::GattClientCharacteristicConfigurationDescriptorValue::None : GenericAttributeProfile::GattClientCharacteristicConfigurationDescriptorValue::Indicate;
 
 	if (auto gattCommunicationStatus = characteristic_int->Characteristic.WriteClientCharacteristicConfigurationDescriptorAsync(type).get();
 		gattCommunicationStatus == GenericAttributeProfile::GattCommunicationStatus::Success)
+	{
 		characteristic_exp->IsIndicating = !characteristic_exp->IsIndicating;
+		LOG_MESSAGE("Successfully changed status");
+	}
+	else
+	{
+		LOG_ERROR("Failed to change status");
+	}
 }
 
 
@@ -122,9 +137,13 @@ void BLEManager::CharacteristicSubscribe(BLE_Characteristic_EXP * characteristic
 	auto characteristic_int = &EXP_CHARACTERISTIC_TO_CHARACTERISTIC_PAIR(characteristic_exp)->characteristic_int;
 	auto notifyCallbacks = &characteristic_int->NotifyCallbacks;
 
-	if(ranges::find(*notifyCallbacks, callback) != notifyCallbacks->end())
+	if (ranges::find(*notifyCallbacks, callback) != notifyCallbacks->end())
+	{
+		LOG_ERROR("Callback already exists");
 		return;
+	}
 
+	LOG_MESSAGE("Adding new callback");
 	notifyCallbacks->push_back(callback);
 }
 
@@ -135,7 +154,12 @@ void BLEManager::CharacteristicUnsubscribe(BLE_Characteristic_EXP* characteristi
 	auto notifyCallbacks = &characteristic_int->NotifyCallbacks;
 
 	if (auto it = ranges::find(*notifyCallbacks, callback); it != notifyCallbacks->end())
+	{
 		notifyCallbacks->erase(it);
+		LOG_MESSAGE("Callback removed");
+	}
+
+	LOG_ERROR("Callback not found");
 }
 
 
@@ -145,6 +169,7 @@ void BLEManager::CharacteristicUnsubscribeAll(BLE_Characteristic_EXP* characteri
 	auto notifyCallbacks = &characteristic_int->NotifyCallbacks;
 
 	notifyCallbacks->clear();
+	LOG_MESSAGE("All callbacks removed");
 }
 
 
@@ -165,10 +190,13 @@ IAsyncAction BLEManager::WatcherReceivedEvent(BluetoothLEAdvertisementWatcher se
 	if (const uint64_t address = btDevice.BluetoothAddress(); CheckIfDeviceExist(address))
 		co_return;
 
+	LOG_MESSAGE("Found new unique device");
+
 	const auto device = new BLE_DevicePair_INT();
 	device->InitBase(btDevice);
-
 	m_Devices.push_back(device);
+
+	LOG_MESSAGE("Invoking ext callback");
 	m_OnDeviceFoundCallback(&device->device_exp);
 }
 

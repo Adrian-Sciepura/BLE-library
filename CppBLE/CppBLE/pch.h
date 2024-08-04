@@ -6,7 +6,8 @@
 
 #ifndef PCH_H
 #define PCH_H
-
+#define _CRT_SECURE_NO_WARNINGS
+#define DEBUG_LOGGING
 // add headers that you want to pre-compile here
 //Other
 #include <pplawait.h>
@@ -15,7 +16,7 @@
 
 // STL
 #include <unordered_map>
-
+#include <source_location>
 
 // Windows
 #include <Windows.h>
