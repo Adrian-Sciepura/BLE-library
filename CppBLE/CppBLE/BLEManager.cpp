@@ -64,21 +64,31 @@ void BLEManager::CharacteristicRead(BLE_Characteristic_EXP* characteristic_exp)
 	uint8_t* data = dataValue.data();
 	auto size = dataValue.Length();
 	
-	if (size > 128)
-		size = 128;
+	if (size > BLE_DATA_BUFFER_SIZE)
+		size = BLE_DATA_BUFFER_SIZE;
 
 	characteristic_exp->DataBuffer.length = size;
 	memcpy(&characteristic_exp->DataBuffer.data, data, static_cast<int>(size));
 }
 
-BLE_OneByteBool_EXP BLEManager::CharacteristicWrite(BLE_Characteristic_EXP* characteristic_exp)
+BLE_OneByteBool_EXP BLEManager::CharacteristicWrite(BLE_Characteristic_EXP* characteristic_exp, uint32_t newBufferSize)
 {
 	auto characteristic_int = &EXP_CHARACTERISTIC_TO_CHARACTERISTIC_PAIR(characteristic_exp)->characteristic_int;
+	
+	auto newSize = newBufferSize;
+	
+	if (newSize > BLE_DATA_BUFFER_SIZE)
+	{
+		newSize = BLE_DATA_BUFFER_SIZE;
+		LOG_WARNING("Data buffer size is too big, truncating to: ", newSize);
+	}
+
+	characteristic_exp->DataBuffer.length = newBufferSize;
 	auto data = characteristic_exp->DataBuffer.data;
 	auto size = characteristic_exp->DataBuffer.length;
 
 	auto writer = Windows::Storage::Streams::DataWriter();
-	writer.WriteBytes(array_view<uint8_t>(characteristic_exp->DataBuffer.data, 5));
+	writer.WriteBytes(array_view<uint8_t>(characteristic_exp->DataBuffer.data, size));
 	auto writeStatus = characteristic_int->Characteristic.WriteValueWithResultAsync(writer.DetachBuffer(), GenericAttributeProfile::GattWriteOption::WriteWithResponse).get();
 	return writeStatus.Status() == GenericAttributeProfile::GattCommunicationStatus::Success ? 1 : 0;
 }

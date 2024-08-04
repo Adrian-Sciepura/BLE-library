@@ -265,7 +265,7 @@ namespace TestLibrary
 
                         selectedCharacteristic.Buffer.WriteArrayToBuffer(data, 0);
 
-                        Console.WriteLine("[INFO] Data send to service characteristic with status: " + (selectedCharacteristic.Write() ? "SUCCESS" : "FAILED"));
+                        Console.WriteLine("[INFO] Data send to service characteristic with status: " + (selectedCharacteristic.Write(data.Length) ? "SUCCESS" : "FAILED"));
                         Console.WriteLine(selectedCharacteristic.IsIndicatable ? "[INFO] Waiting for response" : "[INFO] Press any key to continue");
                         Console.ReadKey();
                     }

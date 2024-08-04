@@ -52,7 +52,7 @@ winrt::Windows::Foundation::IAsyncAction BLE_ServicePair_INT::InitCharacteristic
 		LOG_MESSAGE("--> Found characteristic: ", DebugLogger::hexBuffer { .data = expCharacteristic->UUID.value, .length = 16 } );
 		
 		// Setup notification event handler
-		if (expCharacteristic->IsNotifiable)
+		if (expCharacteristic->IsNotifiable || expCharacteristic->IsIndicatable)
 			intCharacteristic->Characteristic.ValueChanged(
 				[pairCharacteristic](
 					winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattCharacteristic sender,

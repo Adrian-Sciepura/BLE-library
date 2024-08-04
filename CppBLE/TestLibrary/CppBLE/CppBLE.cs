@@ -145,7 +145,7 @@ namespace CppBLE.Core
         public static extern unsafe void CharacteristicRead(BLE_Characteristic* characteristic);
         
         [DllImport("CppBLE.dll", EntryPoint = "CharacteristicWrite", CallingConvention = CallingConvention.Cdecl)]
-        public static extern unsafe bool CharacteristicWrite(BLE_Characteristic* characteristic);
+        public static extern unsafe bool CharacteristicWrite(BLE_Characteristic* characteristic, UInt32 newBufferSize);
 
         [DllImport("CppBLE.dll", EntryPoint = "CharacteristicNotify", CallingConvention = CallingConvention.Cdecl)]
         public static extern unsafe void CharacteristicNotify(BLE_Characteristic* characteristic, bool state);
@@ -193,6 +193,7 @@ namespace CppBLE.Core
     {
         private unsafe readonly Impl.BLE_DataBuffer* _buffer;
 
+        public static readonly int MaxLength = 128;
         public int Length
         {
             get
@@ -658,11 +659,11 @@ namespace CppBLE.Core
 
             return _buffer;
         }
-        public bool Write()
+        public bool Write(int bytesToWrite)
         {
             unsafe
             {
-                return Impl.CharacteristicWrite(_characteristic_impl);
+                return Impl.CharacteristicWrite(_characteristic_impl, (UInt32)(bytesToWrite > BLE_DataBuffer.MaxLength ? BLE_DataBuffer.MaxLength : bytesToWrite));
             }
         }
         public void Notify(bool state)
