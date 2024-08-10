@@ -57,11 +57,19 @@ void CharacteristicRead(BLE_Characteristic_EXP* characteristic_exp)
 	LOG_MESSAGE("=== CHARACTERISTIC READ COMPLETED ===");
 }
 
-BLE_OneByteBool_EXP CharacteristicWrite(BLE_Characteristic_EXP* characteristic_exp, uint32_t newBufferSize)
+BLE_OneByteBool_EXP CharacteristicWriteWithResponse(BLE_Characteristic_EXP* characteristic_exp, uint32_t newBufferSize)
 {
-	LOG_MESSAGE("=== CHARACTERISTIC WRITE INVOKED ===");
-	auto result = bleManager.CharacteristicWrite(characteristic_exp, newBufferSize);
-	LOG_MESSAGE("=== CHARACTERISTIC WRITE COMPLETED ===");
+	LOG_MESSAGE("=== CHARACTERISTIC WRITE WITH RESPONSE INVOKED ===");
+	auto result = bleManager.CharacteristicWrite(characteristic_exp, newBufferSize, true);
+	LOG_MESSAGE("=== CHARACTERISTIC WRITE WITH RESPONSE COMPLETED ===");
+	return result;
+}
+
+BLE_OneByteBool_EXP CharacteristicWriteWithoutResponse(BLE_Characteristic_EXP* characteristic_exp, uint32_t newBufferSize)
+{
+	LOG_MESSAGE("=== CHARACTERISTIC WRITE WITHOUT RESPONSE INVOKED ===");
+	auto result = bleManager.CharacteristicWrite(characteristic_exp, newBufferSize, false);
+	LOG_MESSAGE("=== CHARACTERISTIC WRITE WITHOUT RESPONSE COMPLETED ===");
 	return result;
 }
 

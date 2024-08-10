@@ -71,7 +71,7 @@ void BLEManager::CharacteristicRead(BLE_Characteristic_EXP* characteristic_exp)
 	memcpy(&characteristic_exp->DataBuffer.data, data, static_cast<int>(size));
 }
 
-BLE_OneByteBool_EXP BLEManager::CharacteristicWrite(BLE_Characteristic_EXP* characteristic_exp, uint32_t newBufferSize)
+BLE_OneByteBool_EXP BLEManager::CharacteristicWrite(BLE_Characteristic_EXP* characteristic_exp, uint32_t newBufferSize, bool writeWithResponse)
 {
 	auto characteristic_int = &EXP_CHARACTERISTIC_TO_CHARACTERISTIC_PAIR(characteristic_exp)->characteristic_int;
 	
@@ -86,10 +86,11 @@ BLE_OneByteBool_EXP BLEManager::CharacteristicWrite(BLE_Characteristic_EXP* char
 	characteristic_exp->DataBuffer.length = newBufferSize;
 	auto data = characteristic_exp->DataBuffer.data;
 	auto size = characteristic_exp->DataBuffer.length;
+	auto writeType = writeWithResponse ? GenericAttributeProfile::GattWriteOption::WriteWithResponse : GenericAttributeProfile::GattWriteOption::WriteWithoutResponse;
 
 	auto writer = Windows::Storage::Streams::DataWriter();
 	writer.WriteBytes(array_view<uint8_t>(characteristic_exp->DataBuffer.data, size));
-	auto writeStatus = characteristic_int->Characteristic.WriteValueWithResultAsync(writer.DetachBuffer(), GenericAttributeProfile::GattWriteOption::WriteWithResponse).get();
+	auto writeStatus = characteristic_int->Characteristic.WriteValueWithResultAsync(writer.DetachBuffer(), writeType).get();
 	return writeStatus.Status() == GenericAttributeProfile::GattCommunicationStatus::Success ? 1 : 0;
 }
 

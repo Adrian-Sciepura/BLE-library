@@ -144,8 +144,11 @@ namespace CppBLE.Core
         [DllImport("CppBLE.dll", EntryPoint = "CharacteristicRead", CallingConvention = CallingConvention.Cdecl)]
         public static extern unsafe void CharacteristicRead(BLE_Characteristic* characteristic);
         
-        [DllImport("CppBLE.dll", EntryPoint = "CharacteristicWrite", CallingConvention = CallingConvention.Cdecl)]
-        public static extern unsafe bool CharacteristicWrite(BLE_Characteristic* characteristic, UInt32 newBufferSize);
+        [DllImport("CppBLE.dll", EntryPoint = "CharacteristicWriteWithResponse", CallingConvention = CallingConvention.Cdecl)]
+        public static extern unsafe bool CharacteristicWriteWithResponse(BLE_Characteristic* characteristic, UInt32 newBufferSize);
+
+        [DllImport("CppBLE.dll", EntryPoint = "CharacteristicWriteWithoutResponse", CallingConvention = CallingConvention.Cdecl)]
+        public static extern unsafe bool CharacteristicWriteWithoutResponse(BLE_Characteristic* characteristic, UInt32 newBufferSize);
 
         [DllImport("CppBLE.dll", EntryPoint = "CharacteristicNotify", CallingConvention = CallingConvention.Cdecl)]
         public static extern unsafe void CharacteristicNotify(BLE_Characteristic* characteristic, bool state);
@@ -659,11 +662,18 @@ namespace CppBLE.Core
 
             return _buffer;
         }
-        public bool Write(int bytesToWrite)
+        public bool WriteWithResponse(int bytesToWrite)
         {
             unsafe
             {
-                return Impl.CharacteristicWrite(_characteristic_impl, (UInt32)(bytesToWrite > BLE_DataBuffer.MaxLength ? BLE_DataBuffer.MaxLength : bytesToWrite));
+                return Impl.CharacteristicWriteWithResponse(_characteristic_impl, (UInt32)(bytesToWrite > BLE_DataBuffer.MaxLength ? BLE_DataBuffer.MaxLength : bytesToWrite));
+            }
+        }
+        public bool WriteWithoutResponse(int bytesToWrite)
+        {
+            unsafe
+            {
+                return Impl.CharacteristicWriteWithoutResponse(_characteristic_impl, (UInt32)(bytesToWrite > BLE_DataBuffer.MaxLength ? BLE_DataBuffer.MaxLength : bytesToWrite));
             }
         }
         public void Notify(bool state)

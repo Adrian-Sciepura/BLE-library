@@ -29,7 +29,7 @@ public:
 	void DisposeDevice(BLE_Device_EXP* device_exp);
 
 	void CharacteristicRead(BLE_Characteristic_EXP* characteristic_exp);
-	BLE_OneByteBool_EXP CharacteristicWrite(BLE_Characteristic_EXP* characteristic_exp, uint32_t newBufferSize);
+	BLE_OneByteBool_EXP CharacteristicWrite(BLE_Characteristic_EXP* characteristic_exp, uint32_t newBufferSize, bool writeWithResponse);
 
 	void CharacteristicNotify(BLE_Characteristic_EXP* characteristic_exp, BLE_OneByteBool_EXP state);
 	void CharacteristicIndicate(BLE_Characteristic_EXP* characteristic_exp, BLE_OneByteBool_EXP state);
