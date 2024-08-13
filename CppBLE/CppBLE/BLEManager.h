@@ -33,9 +33,9 @@ public:
 
 	void CharacteristicNotify(BLE_Characteristic_EXP* characteristic_exp, BLE_OneByteBool_EXP state);
 	void CharacteristicIndicate(BLE_Characteristic_EXP* characteristic_exp, BLE_OneByteBool_EXP state);
-	void CharacteristicSubscribe(BLE_Characteristic_EXP* characteristic_exp, OnCharacteristicNotify_EXP callback);
-	void CharacteristicUnsubscribe(BLE_Characteristic_EXP* characteristic_exp, OnCharacteristicNotify_EXP callback);
-	void CharacteristicUnsubscribeAll(BLE_Characteristic_EXP* characteristic_exp);
+
+	void AddCharacteristicBufferUpdateHandler(BLE_Characteristic_EXP* characteristic_exp, OnBufferUpdate_EXP callback);
+	void RemoveCharacteristicBufferUpdateHandler(BLE_Characteristic_EXP* characteristic_exp);
 
 private:
 	// ------- VARIABLES -------

@@ -29,7 +29,7 @@ void StopSearching()
 	LOG_MESSAGE("=== SEARCHING STOP COMPLETED ===");
 }
 
-void AddOnDeviceFoundCallback(OnDeviceFoundCallback_EXP callback)
+void AddOnDeviceFoundHandler(OnDeviceFoundCallback_EXP callback)
 {
 	LOG_MESSAGE("=== ADD DEVICE FOUND CALLBACK INVOKED ===");
 	bleManager.AddOnDeviceFoundCallback(callback);
@@ -87,23 +87,16 @@ void CharacteristicIndicate(BLE_Characteristic_EXP* characteristic_exp, BLE_OneB
 	LOG_MESSAGE("=== CHARACTERISTIC INDICATE COMPLETED ===");
 }
 
-void CharacteristicSubscribe(BLE_Characteristic_EXP* characteristic_exp, OnCharacteristicNotify_EXP callback)
+void AddCharacteristicBufferUpdateHandler(BLE_Characteristic_EXP* characteristic_exp, OnBufferUpdate_EXP callback)
 {
 	LOG_MESSAGE("=== CHARACTERISTIC SUBSCRIBE INVOKED ===");
-	bleManager.CharacteristicSubscribe(characteristic_exp, callback);
+	bleManager.AddCharacteristicBufferUpdateHandler(characteristic_exp, callback);
 	LOG_MESSAGE("=== CHARACTERISTIC SUBSCRIBE COMPLETED ===");
 }
 
-void CharacteristicUnsubscribe(BLE_Characteristic_EXP* characteristic_exp, OnCharacteristicNotify_EXP callback)
+void RemoveCharacteristicBufferUpdateHandler(BLE_Characteristic_EXP* characteristic_exp)
 {
 	LOG_MESSAGE("=== CHARACTERISTIC UNSUBSCRIBE INVOKED ===");
-	bleManager.CharacteristicUnsubscribe(characteristic_exp, callback);
+	bleManager.RemoveCharacteristicBufferUpdateHandler(characteristic_exp);
 	LOG_MESSAGE("=== CHARACTERISTIC UNSUBSCRIBE COMPLETED ===");
-}
-
-void CharacteristicUnsubscribeAll(BLE_Characteristic_EXP* characteristic_exp)
-{
-	LOG_MESSAGE("=== CHARACTERISTIC UNSUBSCRIBE ALL INVOKED ===");
-	bleManager.CharacteristicUnsubscribeAll(characteristic_exp);
-	LOG_MESSAGE("=== CHARACTERISTIC UNSUBSCRIBE ALL COMPLETED ===");
 }

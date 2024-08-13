@@ -145,44 +145,19 @@ void BLEManager::CharacteristicIndicate(BLE_Characteristic_EXP* characteristic_e
 }
 
 
-void BLEManager::CharacteristicSubscribe(BLE_Characteristic_EXP * characteristic_exp, OnCharacteristicNotify_EXP callback)
+void BLEManager::AddCharacteristicBufferUpdateHandler(BLE_Characteristic_EXP * characteristic_exp, OnBufferUpdate_EXP callback)
 {
 	auto characteristic_int = &EXP_CHARACTERISTIC_TO_CHARACTERISTIC_PAIR(characteristic_exp)->characteristic_int;
-	auto notifyCallbacks = &characteristic_int->NotifyCallbacks;
-
-	if (ranges::find(*notifyCallbacks, callback) != notifyCallbacks->end())
-	{
-		LOG_ERROR("Callback already exists");
-		return;
-	}
-
-	LOG_MESSAGE("Adding new callback");
-	notifyCallbacks->push_back(callback);
+	characteristic_int->NotifyCallback = callback;
+	LOG_ERROR("Added new callback");
 }
 
 
-void BLEManager::CharacteristicUnsubscribe(BLE_Characteristic_EXP* characteristic_exp, OnCharacteristicNotify_EXP callback)
+void BLEManager::RemoveCharacteristicBufferUpdateHandler(BLE_Characteristic_EXP* characteristic_exp)
 {
 	auto characteristic_int = &EXP_CHARACTERISTIC_TO_CHARACTERISTIC_PAIR(characteristic_exp)->characteristic_int;
-	auto notifyCallbacks = &characteristic_int->NotifyCallbacks;
-
-	if (auto it = ranges::find(*notifyCallbacks, callback); it != notifyCallbacks->end())
-	{
-		notifyCallbacks->erase(it);
-		LOG_MESSAGE("Callback removed");
-	}
-
-	LOG_ERROR("Callback not found");
-}
-
-
-void BLEManager::CharacteristicUnsubscribeAll(BLE_Characteristic_EXP* characteristic_exp)
-{
-	auto characteristic_int = &EXP_CHARACTERISTIC_TO_CHARACTERISTIC_PAIR(characteristic_exp)->characteristic_int;
-	auto notifyCallbacks = &characteristic_int->NotifyCallbacks;
-
-	notifyCallbacks->clear();
-	LOG_MESSAGE("All callbacks removed");
+	characteristic_int->NotifyCallback = nullptr;
+	LOG_MESSAGE("Callback removed");
 }
 
 

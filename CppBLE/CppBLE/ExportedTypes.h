@@ -129,6 +129,6 @@ struct BLE_Device_EXP
 };
 
 typedef void (*OnDeviceFoundCallback_EXP)(BLE_Device_EXP* exp_device);
-typedef void (*OnCharacteristicNotify_EXP)(BLE_Characteristic_EXP* characteristic_exp);
+typedef void (*OnBufferUpdate_EXP)(BLE_Characteristic_EXP* characteristic_exp);
 
 #endif

@@ -89,10 +89,8 @@ winrt::Windows::Foundation::IAsyncAction BLE_ServicePair_INT::InitCharacteristic
 				
 					LOG_MESSAGE("Received new buffer from characteristic");
 					LOG_MESSAGE("New buffer content: ", DebugLogger::hexBuffer{ .data = dataBuffer->data, .length = dataBuffer->length });
-					LOG_MESSAGE("Invoking external callbacks ", "(number of registered callbacks: ", pairCharacteristic->characteristic_int.NotifyCallbacks.size(), ")");
 					
-					for (auto&& callback : pairCharacteristic->characteristic_int.NotifyCallbacks)
-						callback(&pairCharacteristic->characteristic_exp);
+					pairCharacteristic->characteristic_int.NotifyCallback(&pairCharacteristic->characteristic_exp);
 				});
 
 		i++;
@@ -107,7 +105,6 @@ void BLE_DevicePair_INT::InitBase(winrt::Windows::Devices::Bluetooth::BluetoothL
 	device_exp.Name.SetData(device.Name().c_str());
 	device_exp.Status = BASIC_INFO;
 	LOG_MESSAGE("Device name: ", device_exp.Name.GetWideString());
-
 	device_int.Device = device;
 }
 

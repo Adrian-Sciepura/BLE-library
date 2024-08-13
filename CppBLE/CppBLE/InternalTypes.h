@@ -8,7 +8,7 @@
 struct BLE_Characteristic_INT
 {
 	winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattCharacteristic Characteristic { nullptr };
-	std::list<OnCharacteristicNotify_EXP> NotifyCallbacks;
+	OnBufferUpdate_EXP NotifyCallback;
 
 	~BLE_Characteristic_INT();
 };
