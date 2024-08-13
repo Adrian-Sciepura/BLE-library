@@ -28,6 +28,8 @@ void BLEManager::Cleanup()
 {
 	for (auto device : m_Devices)
 		delete device;
+
+	m_Devices.clear();
 }
 
 

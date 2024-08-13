@@ -9,6 +9,8 @@ struct BLE_Characteristic_INT
 {
 	winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattCharacteristic Characteristic { nullptr };
 	std::list<OnCharacteristicNotify_EXP> NotifyCallbacks;
+
+	~BLE_Characteristic_INT();
 };
 
 
@@ -16,6 +18,8 @@ struct BLE_Service_INT
 {
 	winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattDeviceService Service { nullptr };
 	BLE_Array_EXP<BLE_Characteristic_INT*> Characteristics;
+
+	~BLE_Service_INT();
 };
 
 
@@ -24,11 +28,7 @@ struct BLE_Device_INT
 	winrt::Windows::Devices::Bluetooth::BluetoothLEDevice Device { nullptr };
 	BLE_Array_EXP<BLE_Service_INT*> Services;
 
-	~BLE_Device_INT()
-	{
-		if (Device != nullptr)
-			Device.Close();
-	}
+	~BLE_Device_INT();
 };
 
 

@@ -1,6 +1,24 @@
 #include "pch.h"
 #include "InternalTypes.h"
 
+BLE_Characteristic_INT::~BLE_Characteristic_INT()
+{
+	Characteristic = nullptr;
+}
+
+BLE_Service_INT::~BLE_Service_INT()
+{
+	Service = nullptr;
+}
+
+BLE_Device_INT::~BLE_Device_INT()
+{
+	if (Device != nullptr)
+		Device.Close();
+
+	Device = nullptr;
+}
+
 winrt::Windows::Foundation::IAsyncAction BLE_ServicePair_INT::InitCharacteristics(winrt::Windows::Devices::Bluetooth::GenericAttributeProfile::GattDeviceService service)
 {
 	LOG_MESSAGE("----> Initializing service characteristics");
