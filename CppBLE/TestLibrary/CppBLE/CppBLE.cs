@@ -255,6 +255,7 @@ namespace CppBLE.Core
             _buffer = buffer;
         }
 
+
         public byte GetByte(int offset)
         {
             unsafe
@@ -526,7 +527,19 @@ namespace CppBLE.Core
 
         
         // ----- Writing -----
-        public bool WriteStructToBuffer<T>(ref T obj, int offset) where T : struct
+        public bool WriteByteToBuffer(byte value, int offset)
+        {
+            if (offset >= 128)
+                return false;
+
+            unsafe
+            {
+                _buffer->data[offset] = value;
+            }
+
+            return true;
+        }
+        public bool WriteStructToBuffer<T>(T obj, int offset) where T : struct
         {
             int size = Marshal.SizeOf<T>();
 
@@ -535,10 +548,8 @@ namespace CppBLE.Core
 
             unsafe
             {
-                fixed (void* objPtr = &obj)
-                {
-                    Buffer.MemoryCopy(objPtr, _buffer->data + offset, 128 - offset, size);
-                }
+                void* objPtr = &obj;
+                Buffer.MemoryCopy(objPtr, _buffer->data + offset, 128 - offset, size);
             }
 
             return true;
@@ -553,6 +564,24 @@ namespace CppBLE.Core
                 fixed (void* bytesPtr = bytes)
                 {
                     Buffer.MemoryCopy(bytesPtr, _buffer->data + offset, 128 - offset, bytes.Length);
+                }
+            }
+
+            return true;
+        }
+        public bool WriteOperationToBuffer<T>(byte opCode, T? param) where T: struct
+        {
+            int sizeOfParam = Marshal.SizeOf<T>();
+            if (sizeOfParam + 1 > 128)
+                return false;
+
+            unsafe
+            {
+                _buffer->data[0] = opCode;
+                if (param.HasValue)
+                {
+                    void* paramPtr = &param;
+                    Buffer.MemoryCopy(paramPtr, _buffer->data + 1, 128 - 1, sizeOfParam);
                 }
             }
 
@@ -653,6 +682,7 @@ namespace CppBLE.Core
             _uuid = new BLE_ShortUUID((UInt16)characteristic->UUID);
             Impl.CharacteristicSubscribe(_characteristic_impl, _notifyCallback_impl);
         }
+
         public BLE_DataBuffer Read()
         {
             unsafe
