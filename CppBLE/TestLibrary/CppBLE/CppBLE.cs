@@ -111,10 +111,10 @@ namespace CppBLE.Core
         // -------- DELEGATE DECLARATIONS --------
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        public unsafe delegate void OnDeviceFoundCallback(BLE_Device* device);
+        public unsafe delegate void OnDeviceFoundEvent(BLE_Device* device);
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        public unsafe delegate void OnCharacteristicNotify(BLE_Characteristic* sender);
+        public unsafe delegate void OnBufferUpdateEvent(BLE_Characteristic* sender);
 
 
 
@@ -132,8 +132,8 @@ namespace CppBLE.Core
         [DllImport("CppBLE.dll", EntryPoint = "StopSearching", CallingConvention = CallingConvention.Cdecl)]
         public static extern void StopSearching();
 
-        [DllImport("CppBLE.dll", EntryPoint = "AddOnDeviceFoundCallback", CallingConvention = CallingConvention.Cdecl)]
-        public static extern void AddOnDeviceFoundCallback([MarshalAs(UnmanagedType.FunctionPtr)] OnDeviceFoundCallback callback);
+        [DllImport("CppBLE.dll", EntryPoint = "AddOnDeviceFoundHandler", CallingConvention = CallingConvention.Cdecl)]
+        public static extern void AddOnDeviceFoundHandler([MarshalAs(UnmanagedType.FunctionPtr)] OnDeviceFoundEvent callback);
 
         [DllImport("CppBLE.dll", EntryPoint = "GetServiceInfo", CallingConvention = CallingConvention.Cdecl)]
         public static extern unsafe void GetServiceInfo(BLE_Device* device);
@@ -156,14 +156,11 @@ namespace CppBLE.Core
         [DllImport("CppBLE.dll", EntryPoint = "CharacteristicIndicate", CallingConvention = CallingConvention.Cdecl)]
         public static extern unsafe void CharacteristicIndicate(BLE_Characteristic* characteristic, bool state);
 
-        [DllImport("CppBLE.dll", EntryPoint = "CharacteristicSubscribe", CallingConvention = CallingConvention.Cdecl)]
-        public static extern unsafe void CharacteristicSubscribe(BLE_Characteristic* characteristic, [MarshalAs(UnmanagedType.FunctionPtr)] OnCharacteristicNotify callback);
+        [DllImport("CppBLE.dll", EntryPoint = "AddCharacteristicBufferUpdateHandler", CallingConvention = CallingConvention.Cdecl)]
+        public static extern unsafe void AddCharacteristicBufferUpdateHandler(BLE_Characteristic* characteristic, [MarshalAs(UnmanagedType.FunctionPtr)] OnBufferUpdateEvent callback);
 
         [DllImport("CppBLE.dll", EntryPoint = "CharacteristicUnsubscribe", CallingConvention = CallingConvention.Cdecl)]
-        public static extern unsafe void CharacteristicUnsubscribe(BLE_Characteristic* characteristic, [MarshalAs(UnmanagedType.FunctionPtr)] OnCharacteristicNotify callback);
-
-        [DllImport("CppBLE.dll", EntryPoint = "CharacteristicUnsubscribeAll", CallingConvention = CallingConvention.Cdecl)]
-        public static extern unsafe void CharacteristicUnsubscribeAll(BLE_Characteristic* characteristic);
+        public static extern unsafe void RemoveCharacteristicBufferUpdateHandler(BLE_Characteristic* characteristic);
     }
 
     public delegate void OnDeviceFound(BLE_Device device);
@@ -592,7 +589,6 @@ namespace CppBLE.Core
     public class BLE_Characteristic
     {
         private unsafe readonly Impl.BLE_Characteristic* _characteristic_impl;
-        private Impl.OnCharacteristicNotify _notifyCallback_impl;
         private BLE_DataBuffer _buffer;
         private BLE_ShortUUID _uuid;
 
@@ -672,15 +668,12 @@ namespace CppBLE.Core
         public BLE_ShortUUID UUID => _uuid;
         public string Name => _uuid.GetCharacteristicName();
 
-        private unsafe void CharacteristicBufferUpdate(Impl.BLE_Characteristic* sender) => BufferUpdate?.Invoke(this, _buffer);
-
         public unsafe BLE_Characteristic(Impl.BLE_Characteristic* characteristic)
         {
             _characteristic_impl = characteristic;
             _buffer = new BLE_DataBuffer(&characteristic->Buffer);
-            _notifyCallback_impl = new Impl.OnCharacteristicNotify(CharacteristicBufferUpdate);
             _uuid = new BLE_ShortUUID((UInt16)characteristic->UUID);
-            Impl.CharacteristicSubscribe(_characteristic_impl, _notifyCallback_impl);
+            Impl.AddCharacteristicBufferUpdateHandler(_characteristic_impl, (Impl.BLE_Characteristic * sender) => BufferUpdate?.Invoke(this, _buffer));
         }
 
         public BLE_DataBuffer Read()
@@ -801,32 +794,28 @@ namespace CppBLE.Core
     
     public class BLE_Manager
     {
-        private Impl.OnDeviceFoundCallback _onDeviceFound_impl;
         public event OnDeviceFound DeviceFound;
         public readonly List<BLE_Device> FoundDevices;
 
         public BLE_Manager()
         {
+            FoundDevices = new List<BLE_Device>();
+
             unsafe
             {
-                _onDeviceFound_impl = new Impl.OnDeviceFoundCallback(OnDeviceFoundCallback);
-                Impl.AddOnDeviceFoundCallback(_onDeviceFound_impl);
+                Impl.AddOnDeviceFoundHandler((Impl.BLE_Device* device) =>
+                {
+                    var wrappedDevice = new BLE_Device(device);
+                    FoundDevices.Add(wrappedDevice);
+                    DeviceFound?.Invoke(wrappedDevice);
+                });
             }
-
-            FoundDevices = new List<BLE_Device>();
         }
 
         public void Setup() => Impl.Setup();
         public void Cleanup() => Impl.Cleanup();
         public void StartSearching() => Impl.StartSearching();
         public void StopSearching() => Impl.StopSearching();
-
-        private unsafe void OnDeviceFoundCallback(Impl.BLE_Device* device)
-        {
-            var wrappedDevice = new BLE_Device(device);
-            FoundDevices.Add(wrappedDevice);
-            DeviceFound?.Invoke(wrappedDevice);
-        }
     }
 
     public static class BLE_Constants
