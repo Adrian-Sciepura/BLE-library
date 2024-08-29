@@ -1,4 +1,5 @@
 ﻿using CppBLE.Core;
+using CppBLE.DataTypes.CyclingPowerService;
 
 namespace TestLibrary
 {

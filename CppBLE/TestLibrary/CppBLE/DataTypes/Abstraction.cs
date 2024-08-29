@@ -35,7 +35,7 @@ namespace CppBLE.DataTypes.Abstraction
 
     public interface ICharacteristicWrite<T>
     {
-
+        public T GetWriteOperations();
     }
 
     public interface ICharacteristicWriteWithResponse<T1, T2> : ICharacteristicWrite<T1>

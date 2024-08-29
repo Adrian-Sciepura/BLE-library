@@ -5,12 +5,17 @@ namespace CppBLE.DataTypes.CyclingPowerService
 {
     public class CyclingPowerControlPoint : CharacteristicWrapper, ICharacteristicWriteWithResponse<CyclingPowerControlPoint.Write.Operations, CyclingPowerControlPoint.Write.Response>
     {
+        private Write.Operations _writeOperations;
         public ICharacteristicWriteWithResponse<Write.Operations, Write.Response>.OnResponseReceived ResponseReceived { get; set; }
 
-        public CyclingPowerControlPoint(BLE_Characteristic characteristic) : base(characteristic) => RegisterWriteResponseHandler<Write.Operations, Write.Response>();
+        public CyclingPowerControlPoint(BLE_Characteristic characteristic) : base(characteristic)
+        {
+            RegisterWriteResponseHandler<Write.Operations, Write.Response>();
+            _writeOperations = new Write.Operations(_characteristic);
+        }
 
+        public Write.Operations GetWriteOperations() => _writeOperations;
         public Write.Response GetWriteResponse() => new Write.Response(_characteristic.Buffer);
-
 
         public class Write
         {
@@ -51,63 +56,65 @@ namespace CppBLE.DataTypes.CyclingPowerService
                     _characteristic = characteristic;
                 }
 
-                public void SetCumulativeValue(UInt32 newValue)
-                    => _characteristic.Buffer.WriteOperationToBuffer<UInt32>((byte)OpCodes.SetCumulativeValue, newValue);
+                public bool SetCumulativeValue(UInt32 cumulativeValue)
+                    => _characteristic.WriteOperationWithResponse<OpCodes, UInt32>(OpCodes.SetCumulativeValue, cumulativeValue);
 
-                public void UpdateSensorLocation(byte newValue)
-                    => _characteristic.Buffer.WriteOperationToBuffer<byte>((byte)OpCodes.UpdateSensorLocation, newValue);
+                public bool UpdateSensorLocation(byte sensorLocation)
+                    => _characteristic.WriteOperationWithResponse<OpCodes, byte>(OpCodes.UpdateSensorLocation, sensorLocation);
 
-                public void RequestSupportedSensorLocations()
-                    => _characteristic.Buffer.WriteOperationToBuffer<byte>((byte)OpCodes.RequestSupportedSensorLocations, null);
+                public bool RequestSupportedSensorLocations()
+                    => _characteristic.WriteOperationWithResponse<OpCodes>(OpCodes.RequestSupportedSensorLocations);
 
-                public void SetCrankLength(UInt16 newValue)
-                    => _characteristic.Buffer.WriteOperationToBuffer<UInt16>((byte)OpCodes.SetCrankLength, newValue);
+                public bool SetCrankLength(UInt16 crankLength)
+                    => _characteristic.WriteOperationWithResponse<OpCodes, UInt16>(OpCodes.SetCrankLength, crankLength);
 
-                public void RequestCrankLength()
-                    => _characteristic.Buffer.WriteOperationToBuffer<UInt16>((byte)OpCodes.RequestCrankLength, null);
+                public bool RequestCrankLength()
+                    => _characteristic.WriteOperationWithResponse<OpCodes>(OpCodes.RequestCrankLength);
 
-                public void SetChainLength(UInt16 newValue)
-                    => _characteristic.Buffer.WriteOperationToBuffer<UInt16>((byte)OpCodes.SetChainLength, newValue);
+                public bool SetChainLength(UInt16 newValue)
+                    => _characteristic.WriteOperationWithResponse<OpCodes, UInt16>(OpCodes.SetChainLength, newValue);
 
-                public void RequestChainLength()
-                    => _characteristic.Buffer.WriteOperationToBuffer<UInt16>((byte)OpCodes.RequestChainLength, null);
+                public bool RequestChainLength()
+                    => _characteristic.WriteOperationWithResponse<OpCodes>(OpCodes.RequestChainLength);
 
-                public void SetChainWeight(UInt16 newValue)
-                    => _characteristic.Buffer.WriteOperationToBuffer<UInt16>((byte)OpCodes.SetChainWeight, newValue);
+                public bool SetChainWeight(UInt16 newValue)
+                    => _characteristic.WriteOperationWithResponse<OpCodes, UInt16>(OpCodes.SetChainWeight, newValue);
 
-                public void RequestChainWeight()
-                    => _characteristic.Buffer.WriteOperationToBuffer<UInt16>((byte)OpCodes.RequestChainWeight, null);
+                public bool RequestChainWeight()
+                    => _characteristic.WriteOperationWithResponse<OpCodes>(OpCodes.RequestChainWeight);
 
-                public void SetSpanLength(UInt16 newValue)
-                    => _characteristic.Buffer.WriteOperationToBuffer<UInt16>((byte)OpCodes.SetSpanLength, newValue);
+                public bool SetSpanLength(UInt16 newValue)
+                    => _characteristic.WriteOperationWithResponse<OpCodes, UInt16>(OpCodes.SetSpanLength, newValue);
 
-                public void RequestSpanLength()
-                    => _characteristic.Buffer.WriteOperationToBuffer<UInt16>((byte)OpCodes.RequestSpanLength, null);
+                public bool RequestSpanLength()
+                    => _characteristic.WriteOperationWithResponse<OpCodes>(OpCodes.RequestSpanLength);
 
-                public void StartOffsetCompensation()
-                    => _characteristic.Buffer.WriteOperationToBuffer<UInt16>((byte)OpCodes.StartOffsetCompensation, null);
+                public bool StartOffsetCompensation()
+                    => _characteristic.WriteOperationWithResponse<OpCodes>(OpCodes.StartOffsetCompensation);
 
-                public void MaskCyclingPowerMeasurementCharacteristicContent(UInt16 newValue)
-                    => _characteristic.Buffer.WriteOperationToBuffer<UInt16>((byte)OpCodes.MaskCyclingPowerMeasurementCharacteristicContent, newValue);
+                public bool MaskCyclingPowerMeasurementCharacteristicContent(UInt16 newValue)
+                    => _characteristic.WriteOperationWithResponse<OpCodes, UInt16>(OpCodes.MaskCyclingPowerMeasurementCharacteristicContent, newValue);
 
-                public void RequestSamplingRate()
-                    => _characteristic.Buffer.WriteOperationToBuffer<UInt16>((byte)OpCodes.RequestSamplingRate, null);
+                public bool RequestSamplingRate()
+                    => _characteristic.WriteOperationWithResponse<OpCodes>(OpCodes.RequestSamplingRate);
 
-                public void RequestFactoryCalibrationDate()
-                    => _characteristic.Buffer.WriteOperationToBuffer<UInt16>((byte)OpCodes.RequestFactoryCalibrationDate, null);
+                public bool RequestFactoryCalibrationDate()
+                    => _characteristic.WriteOperationWithResponse<OpCodes>(OpCodes.RequestFactoryCalibrationDate);
 
-                public void StartEnhancedOffsetCompensation()
-                    => _characteristic.Buffer.WriteOperationToBuffer<UInt16>((byte)OpCodes.StartEnhancedOffsetCompensation, null);
+                public bool StartEnhancedOffsetCompensation()
+                    => _characteristic.WriteOperationWithResponse<OpCodes>(OpCodes.StartEnhancedOffsetCompensation);
             }
 
             public class Response
             {
+                private Write.ResponseCodes _responseCode;
+                public ResponseCodes ResponseCode => _responseCode;
+
                 public Response(BLE_DataBuffer dataBuffer)
                 {
-                    throw new NotImplementedException();
+                    _responseCode = (ResponseCodes)dataBuffer.GetByte(1);
                 }
             }
-
         }
     }
 }

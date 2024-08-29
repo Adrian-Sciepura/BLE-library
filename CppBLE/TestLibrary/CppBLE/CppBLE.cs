@@ -320,33 +320,6 @@ namespace CppBLE.Core
                     _buffer->data[offset]);
             }
         }
-        public UInt128 GetUInt128_LE(int offset)
-        {
-            unsafe
-            {
-                ulong upper = (ulong)(
-                    _buffer->data[offset + 15] << 56 |
-                    _buffer->data[offset + 14] << 48 |
-                    _buffer->data[offset + 13] << 40 |
-                    _buffer->data[offset + 12] << 32 |
-                    _buffer->data[offset + 11] << 24 |
-                    _buffer->data[offset + 10] << 16 |
-                    _buffer->data[offset + 9] << 8 |
-                    _buffer->data[offset + 8]);
-
-                ulong lower = (ulong)(
-                    _buffer->data[offset + 7] << 56 |
-                    _buffer->data[offset + 6] << 48 |
-                    _buffer->data[offset + 5] << 40 |
-                    _buffer->data[offset + 4] << 32 |
-                    _buffer->data[offset + 3] << 24 |
-                    _buffer->data[offset + 2] << 16 |
-                    _buffer->data[offset + 1] << 8 |
-                    _buffer->data[offset]);
-
-                return new UInt128(upper, lower);
-            }
-        }
 
         public Int16 GetInt16_LE(int offset)
         {
@@ -407,33 +380,6 @@ namespace CppBLE.Core
                     _buffer->data[offset]);
             }
         }
-        public Int128 GetInt128_LE(int offset)
-        {
-            unsafe
-            {
-                ulong upper = (ulong)(
-                    _buffer->data[offset + 15] << 56 |
-                    _buffer->data[offset + 14] << 48 |
-                    _buffer->data[offset + 13] << 40 |
-                    _buffer->data[offset + 12] << 32 |
-                    _buffer->data[offset + 11] << 24 |
-                    _buffer->data[offset + 10] << 16 |
-                    _buffer->data[offset + 9] << 8 |
-                    _buffer->data[offset + 8]);
-
-                ulong lower = (ulong)(
-                    _buffer->data[offset + 7] << 56 |
-                    _buffer->data[offset + 6] << 48 |
-                    _buffer->data[offset + 5] << 40 |
-                    _buffer->data[offset + 4] << 32 |
-                    _buffer->data[offset + 3] << 24 |
-                    _buffer->data[offset + 2] << 16 |
-                    _buffer->data[offset + 1] << 8 |
-                    _buffer->data[offset]);
-
-                return new Int128(upper, lower);
-            }
-        }
 
         // ----- Big Endian -----
         public UInt16 GetUInt16_BE(int offset)
@@ -469,13 +415,6 @@ namespace CppBLE.Core
             unsafe
             {
                 return *(UInt64*)(_buffer->data + offset);
-            }
-        }
-        public UInt128 GetUInt128_BE(int offset)
-        {
-            unsafe
-            {
-                return *(UInt128*)(_buffer->data + offset);
             }
         }
 
@@ -514,15 +453,7 @@ namespace CppBLE.Core
                 return *(Int64*)(_buffer->data + offset);
             }
         }
-        public Int128 GetInt128_BE(int offset)
-        {
-            unsafe
-            {
-                return *(Int128*)(_buffer->data + offset);
-            }
-        }
 
-        
         // ----- Writing -----
         public bool WriteByteToBuffer(byte value, int offset)
         {
@@ -536,17 +467,16 @@ namespace CppBLE.Core
 
             return true;
         }
-        public bool WriteStructToBuffer<T>(T obj, int offset) where T : struct
+        public bool WriteStructToBuffer<T>(T obj, int offset) where T : unmanaged
         {
-            int size = Marshal.SizeOf<T>();
-
-            if (size + offset > 128)
-                return false;
-
             unsafe
             {
+                int size = sizeof(T);
+
+                if (size + offset > MaxLength)
+                    return false;
                 void* objPtr = &obj;
-                Buffer.MemoryCopy(objPtr, _buffer->data + offset, 128 - offset, size);
+                Buffer.MemoryCopy(objPtr, _buffer->data + offset, MaxLength - offset, size);
             }
 
             return true;
@@ -561,24 +491,6 @@ namespace CppBLE.Core
                 fixed (void* bytesPtr = bytes)
                 {
                     Buffer.MemoryCopy(bytesPtr, _buffer->data + offset, 128 - offset, bytes.Length);
-                }
-            }
-
-            return true;
-        }
-        public bool WriteOperationToBuffer<T>(byte opCode, T? param) where T: struct
-        {
-            int sizeOfParam = Marshal.SizeOf<T>();
-            if (sizeOfParam + 1 > 128)
-                return false;
-
-            unsafe
-            {
-                _buffer->data[0] = opCode;
-                if (param.HasValue)
-                {
-                    void* paramPtr = &param;
-                    Buffer.MemoryCopy(paramPtr, _buffer->data + 1, 128 - 1, sizeOfParam);
                 }
             }
 
@@ -699,6 +611,30 @@ namespace CppBLE.Core
                 return Impl.CharacteristicWriteWithoutResponse(_characteristic_impl, (UInt32)(bytesToWrite > BLE_DataBuffer.MaxLength ? BLE_DataBuffer.MaxLength : bytesToWrite));
             }
         }
+        public bool WriteOperationWithResponse<T1, T2>(T1 opCode, T2 param)
+            where T1 : unmanaged
+            where T2 : unmanaged
+        {
+            unsafe
+            {
+                int opCodeSize = sizeof(T1);
+                int paramSize = sizeof(T2);
+                return _buffer.WriteStructToBuffer<T1>(opCode, 0) &&
+                        _buffer.WriteStructToBuffer<T2>(param, opCodeSize) &&
+                        WriteWithResponse(opCodeSize + paramSize);
+            }
+        }
+        public bool WriteOperationWithResponse<T>(T opCode)
+            where T : unmanaged
+        {
+            unsafe
+            {
+                int opCodeSize = sizeof(T);
+                return _buffer.WriteStructToBuffer<T>(opCode, 0) &&
+                        WriteWithResponse(opCodeSize);
+            }
+        }
+
         public void Notify(bool state)
         {
             unsafe
